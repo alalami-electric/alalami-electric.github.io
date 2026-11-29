@@ -117,7 +117,7 @@ input::placeholder{color:#7384ae}input:focus{outline:0;border-color:var(--gold);
 </div>
 <div id="v-mat" class="hide">
  <div class="seg"><button id="t1" onclick="tab('est')">خامات التأسيس</button><button id="t2" onclick="tab('fin')">خامات التشطيب</button></div>
- <div class="card"><h3><i>☰</i><span id="ttl"></span></h3><div id="rch" class="chips"></div><div class="small" id="hnt" style="margin:-6px 0 8px"></div>
+ <div class="card"><h3><i>☰</i><span id="ttl"></span></h3><div id="rch" class="chips"></div><div id="mrbar" class="hide"><div class="row" style="margin:0 0 8px"><button class="y" onclick="$('mrp').classList.toggle('hide')">+ غرفة</button><button class="r" id="mrdel" onclick="delMR()" style="flex:none">حذف الغرفة دي</button></div><div id="mrp" class="hide"><div class="chips" id="mrpre"></div><div class="row"><input id="mrn" placeholder="اسم غرفة تانية"><button class="y" onclick="addMR($('mrn').value)">إضافة</button></div></div></div><div class="small" id="hnt" style="margin:-6px 0 8px"></div>
   <div class="tools"><input id="q" placeholder="ابحث عن بند" oninput="rb()"><button class="chip" id="only" onclick="tgl()">المحدد فقط</button></div>
   <div id="body"></div>
   <div class="row" id="addrow" style="margin-top:12px"><input id="ni" placeholder="بند جديد"><button class="y" onclick="addI()">إضافة بند</button></div></div>
@@ -159,7 +159,7 @@ const $=i=>document.getElementById(i),save=()=>localStorage.setItem(KEY,JSON.str
 const T={est:"كشف خامات التأسيس",fin:"كشف خامات التشطيب"};
 const N=v=>parseFloat(v)||0,F=n=>(Math.round(n*100)/100).toLocaleString("en-US");
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-function fix(c){c.mode=c.mode||"uni";c.rooms=c.rooms||[];c.ex=c.ex||[];c.disc=c.disc||"";c.paid=c.paid||"";if(c.up==null)c.up=D.pr.uni||"";c.tp=c.tp||Object.assign({},D.pr.t)}
+function fix(c){c.mode=c.mode||"uni";c.rooms=c.rooms||[];c.ex=c.ex||[];c.disc=c.disc||"";c.paid=c.paid||"";if(c.up==null)c.up=D.pr.uni||"";c.tp=c.tp||Object.assign({},D.pr.t);if(!c.mr){c.mr=[];const used_=new Set();(c.fin||[]).forEach(x=>Object.keys(x.rq||{}).forEach(k=>{if(N(x.rq[k])>0)used_.add(k)}));c.rooms.forEach(r=>{if(used_.has(String(r.id)))c.mr.push({id:r.id,n:r.n,b:r.b})})}}
 D.c.forEach(fix);
 function pts(r){return TYPES.reduce((a,t)=>a+N(r.k[t[0]]),0)}
 function ramt(c,r){return c.mode=="uni"?pts(r)*N(c.up):TYPES.reduce((a,t)=>a+N(r.k[t[0]])*N(c.tp[t[0]]),0)}
@@ -198,20 +198,23 @@ function tab(t){tb=t;$("t1").className=t=="est"?"on":"";$("t2").className=t=="fi
 function tgl(){only=!only;$("only").classList.toggle("on",only);rb()}
 let fr=null;
 const gq=(x,k)=>k=="g"?N(x.q):N((x.rq||{})[k]);
-const tq=x=>N(x.q)+cur.rooms.reduce((a,r)=>a+N((x.rq||{})[r.id]),0);
-function frDef(){if(!fr||(fr!="all"&&fr!="g"&&!cur.rooms.some(r=>String(r.id)==fr)))fr=cur.rooms.length?String(cur.rooms[0].id):"g"}
+const tq=x=>N(x.q)+cur.mr.reduce((a,r)=>a+N((x.rq||{})[r.id]),0);
+function frDef(){if(!fr||(fr!="all"&&fr!="g"&&!cur.mr.some(r=>String(r.id)==fr)))fr=cur.mr.length?String(cur.mr[0].id):"g"}
 function setFr(k){fr=k;rb()}
+function addMR(n){n=(n||"").trim();if(!n)return;const same=cur.mr.filter(r=>(r.b||r.n)==n);if(same.length==1&&!same[0].b){same[0].b=n;same[0].n=n+" 1"}const c=same.length,id=Date.now()+Math.random();cur.mr.push({id,n:c?n+" "+(c+1):n,b:c?n:undefined});$("mrn").value="";fr=String(id);save();rb()}
+function delMR(){const r=cur.mr.find(r=>String(r.id)==fr);if(!r||!confirm("تحذف "+r.n+" من كشف الخامات؟")){return}cur.fin.forEach(x=>{if(x.rq)delete x.rq[r.id]});cur.mr=cur.mr.filter(m=>m!==r);fr=null;save();rb()}
 function qv(x){return tb=="fin"?(fr=="all"?tq(x):gq(x,fr)):N(x.q)}
 function setq(i,v){const x=cur[tb][i];if(tb=="fin"&&fr!="all"){if(fr=="g")x.q=v;else{x.rq=x.rq||{};x.rq[fr]=v}}else x.q=v}
-function frName(){if(fr=="all")return"الكشف النهائي (إجمالي كل الغرف)";if(fr=="g")return"عام (بدون غرفة)";const r=cur.rooms.find(r=>String(r.id)==fr);return r?r.n:""}
-function brk(x){const p=cur.rooms.filter(r=>N((x.rq||{})[r.id])>0).map(r=>r.n+": "+N(x.rq[r.id]));if(N(x.q)>0)p.push("عام: "+N(x.q));return p.join(" | ")}
+function frName(){if(fr=="all")return"الكشف النهائي (إجمالي كل الغرف)";if(fr=="g")return"عام (بدون غرفة)";const r=cur.mr.find(r=>String(r.id)==fr);return r?r.n:""}
+function brk(x){const p=cur.mr.filter(r=>N((x.rq||{})[r.id])>0).map(r=>r.n+": "+N(x.rq[r.id]));if(N(x.q)>0)p.push("عام: "+N(x.q));return p.join(" | ")}
 function used(){return cur[tb].filter(x=>qv(x)>0)}
 function stats(){const U=used();$("s1").textContent=U.length;$("s2").textContent=U.reduce((a,x)=>a+qv(x),0)}
 function rb(){const fin=tb=="fin";let all=false;
- if(fin){frDef();all=fr=="all";const hasG=cur.fin.some(x=>N(x.q)>0);$("rch").innerHTML=cur.rooms.map(r=>`<button class="${fr==String(r.id)?"on":""}" onclick="setFr('${r.id}')">${esc(r.n)}</button>`).join("")+(hasG||!cur.rooms.length?`<button class="${fr=="g"?"on":""}" onclick="setFr('g')">عام</button>`:"")+`<button class="${all?"on":""}" onclick="setFr('all')" style="border-color:var(--gold)">📋 الكشف النهائي</button>`;
-  $("hnt").textContent=all?"ده كل بند مجموع من كل الغرف. اختار غرفة فوق عشان تعدل كمياتها.":(cur.rooms.length?"اكتب كميات الغرفة دي بس: "+frName()+". بعد ما تخلص كل الغرف افتح «الكشف النهائي».":"ضيف غرف من تبويب الغرف عشان تكتب كل غرفة لوحدها، أو اكتب هنا كميات عامة.")}
+ if(fin){frDef();all=fr=="all";const hasG=cur.fin.some(x=>N(x.q)>0);$("rch").innerHTML=cur.mr.map(r=>`<button class="${fr==String(r.id)?"on":""}" onclick="setFr('${r.id}')">${esc(r.n)}</button>`).join("")+(hasG||!cur.mr.length?`<button class="${fr=="g"?"on":""}" onclick="setFr('g')">عام</button>`:"")+`<button class="${all?"on":""}" onclick="setFr('all')" style="border-color:var(--gold)">📋 الكشف النهائي</button>`;
+  $("hnt").textContent=all?"ده كل بند مجموع من كل الغرف. اختار غرفة فوق عشان تعدل كمياتها.":(cur.mr.length?"اكتب كميات الغرفة دي بس: "+frName()+". بعد ما تخلص كل الغرف افتح «الكشف النهائي».":"دوس «+ غرفة» فوق وضيف غرف الخامات (منفصلة عن غرف حساب النقط)، أو اكتب هنا كميات عامة.")}
  else{$("rch").innerHTML="";$("hnt").textContent="الخامات دي مطلوب من العميل توفيرها. اكتب الكمية لكل بند. (من غير أسعار)"}
- $("addrow").classList.toggle("hide",all);
+$("mrpre").innerHTML=ROOMS.map(r=>`<button onclick="addMR('${r}')">+ ${r}</button>`).join("");
+ $("addrow").classList.toggle("hide",all);$("mrbar").classList.toggle("hide",!fin);if(fin){$("mrdel").classList.toggle("hide",fr=="all"||fr=="g")}
  const L=cur[tb],f=$("q").value.trim();
  $("body").innerHTML=L.map((x,i)=>[x,i]).filter(([x])=>(!f||x.n.includes(f))&&((!only&&!all)||qv(x)>0)).map(([x,i])=>all?`<div class="item has"><div class="n">${i+1}</div><div class="nm">${esc(x.n)}<div class="small">${esc(brk(x))}</div></div><b style="font-size:20px;color:var(--gold)">${tq(x)}</b></div>`:`<div class="item ${qv(x)>0?"has":""}"><div class="n">${i+1}</div><div class="nm">${esc(x.n)}</div><div class="step"><button onclick="bump(${i},-1)">−</button><input inputmode="decimal" value="${qv(x)||""}" onchange="up(${i},this.value)"><button onclick="bump(${i},1)">+</button></div><button class="x" onclick="rm(${i})">✕</button></div>`).join("")||'<div class="small" style="padding:14px;text-align:center">'+(all?"لسه ما كتبتش كميات في أي غرفة.":"مفيش بنود.")+'</div>';stats()}
 function up(i,v){setq(i,v);save();rb()}
