@@ -57,6 +57,7 @@ input::placeholder{color:#7384ae}input:focus{outline:0;border-color:var(--gold);
 .room{padding:14px}.room .hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}.room .hd b{flex:1;font-size:16.5px}.room .pt{background:#ffc3241f;color:var(--gold);border-radius:12px;padding:5px 11px;font-weight:800;font-size:14px}
 .tp{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.tp span{flex:1;font-size:14.5px}.tp .step button{width:34px;height:34px;font-size:18px}.tp .step input{width:52px;padding:6px 2px;font-size:16px}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}.chips button{background:#0a1634;border:1.5px solid var(--line);color:var(--mut);padding:8px 12px;font-size:13.5px;border-radius:20px}
+.chips button.on{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#2b1b00;border-color:var(--gold)}
 .ln{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line);font-size:15px}.ln:last-child{border:0}.ln b{font-size:16px}
 .ln.net{font-size:17px;color:var(--gold)}.ln.net b{font-size:22px}
 .pl{display:flex;align-items:center;gap:8px;margin-bottom:8px}.pl span{flex:1;font-size:14.5px}.pl input{width:110px;text-align:center;font-weight:700}
@@ -116,10 +117,10 @@ input::placeholder{color:#7384ae}input:focus{outline:0;border-color:var(--gold);
 </div>
 <div id="v-mat" class="hide">
  <div class="seg"><button id="t1" onclick="tab('est')">خامات التأسيس</button><button id="t2" onclick="tab('fin')">خامات التشطيب</button></div>
- <div class="card"><h3><i>☰</i><span id="ttl"></span></h3><div class="small" style="margin:-6px 0 8px">الخامات دي مطلوب من العميل توفيرها. اكتب الكمية لكل بند. (من غير أسعار)</div>
+ <div class="card"><h3><i>☰</i><span id="ttl"></span></h3><div id="rch" class="chips"></div><div class="small" id="hnt" style="margin:-6px 0 8px"></div>
   <div class="tools"><input id="q" placeholder="ابحث عن بند" oninput="rb()"><button class="chip" id="only" onclick="tgl()">المحدد فقط</button></div>
   <div id="body"></div>
-  <div class="row" style="margin-top:12px"><input id="ni" placeholder="بند جديد"><button class="y" onclick="addI()">إضافة بند</button></div></div>
+  <div class="row" id="addrow" style="margin-top:12px"><input id="ni" placeholder="بند جديد"><button class="y" onclick="addI()">إضافة بند</button></div></div>
  <div class="mini" style="margin:0 0 12px"><div style="background:#0f1d42"><span>بنود محددة</span><b id="s1">0</b></div><div style="background:#0f1d42"><span>إجمالي القطع</span><b id="s2">0</b></div></div>
  <div class="row"><button class="y" onclick="prn()">طباعة كشف الخامات PDF</button><button class="g" onclick="wa()">إرسال واتساب</button></div>
 </div>
@@ -173,7 +174,7 @@ function sc_(f,v,n){cur[f]=v;save();if(n){rc(1)}sumr();if(f=="n")$("owner").text
 function addC(){const n=$("cn").value.trim();if(!n){toast("اكتب اسم العميل");return}const c={id:Date.now(),n,p:$("cp").value,a:$("ca").value,d:new Date().toLocaleDateString("ar-EG"),est:EST.map(x=>({n:x,q:"",p:""})),fin:FIN.map(x=>({n:x,q:"",p:""}))};fix(c);D.c.unshift(c);$("cn").value=$("cp").value=$("ca").value="";save();open_(c.id)}
 function rl(){$("owner").textContent=D.own;$("clist").innerHTML=D.c.map(c=>{const k=calc(c);const done=k.TOT>0&&k.NET<=0;return `<div class="card inv"><div class="r1"><div class="av">${esc(c.n.trim().charAt(0))}</div><div class="t" style="flex:1;min-width:0"><b style="font-size:16px">${esc(c.n)}</b><div class="small">${esc(c.p||"")} ${esc(c.a||"")}</div><div class="small">${esc(c.d||"")} - ${k.P} نقطة</div></div><span class="badge ${done?"k":"o"}">${k.TOT>0?(done?"مدفوعة":"متبقي"):"مسودة"}</span></div><div class="r2"><div class="amt">${F(k.TOT)} ج.م <span class="small">${k.TOT>0&&!done?"(متبقي "+F(k.NET)+")":""}</span></div><button class="y" onclick="open_(${c.id})">فتح</button><button class="r" onclick="delC(${c.id})">حذف</button></div></div>`}).join("")||'<div class="empty">لسه مفيش فواتير.<br>ضيف أول عميل من فوق.</div>'}
 function delC(id){if(confirm("تحذف الفاتورة وكل بياناتها؟")){D.c=D.c.filter(c=>c.id!=id);if(cur&&cur.id==id)cur=null;save();rl()}}
-function open_(id){cur=D.c.find(c=>c.id==id);nav("data")}
+function open_(id){cur=D.c.find(c=>c.id==id);fr=null;nav("data")}
 /* data */
 function rdata(){$("dn").value=cur.n;$("dd").value=cur.d||"";$("dp").value=cur.p||"";$("da").value=cur.a||"";$("m1").className=cur.mode=="uni"?"on":"";$("m2").className=cur.mode=="old"?"on":"";$("mh").textContent=cur.mode=="uni"?"سعر واحد لكل نقطة مهما كان نوعها.":"سعر مختلف لكل نوع نقطة (إنارة، مفتاح، بريزة...)."}
 function mode(m){cur.mode=m;save();rdata();sumr()}
@@ -195,11 +196,26 @@ function delE(i){cur.ex.splice(i,1);save();rc()}
 /* materials sheets (no prices) */
 function tab(t){tb=t;$("t1").className=t=="est"?"on":"";$("t2").className=t=="fin"?"on":"";$("ttl").textContent=T[t];rb()}
 function tgl(){only=!only;$("only").classList.toggle("on",only);rb()}
-function used(){return cur[tb].filter(x=>N(x.q)>0)}
-function stats(){const U=used();$("s1").textContent=U.length;$("s2").textContent=U.reduce((a,x)=>a+N(x.q),0)}
-function rb(){const L=cur[tb],f=$("q").value.trim();$("body").innerHTML=L.map((x,i)=>[x,i]).filter(([x])=>(!f||x.n.includes(f))&&(!only||N(x.q)>0)).map(([x,i])=>`<div class="item ${N(x.q)>0?"has":""}"><div class="n">${i+1}</div><div class="nm">${esc(x.n)}</div><div class="step"><button onclick="bump(${i},-1)">−</button><input inputmode="decimal" value="${esc(x.q)}" onchange="up(${i},this.value)"><button onclick="bump(${i},1)">+</button></div><button class="x" onclick="rm(${i})">✕</button></div>`).join("")||'<div class="small" style="padding:14px;text-align:center">مفيش بنود.</div>';stats()}
-function up(i,v){cur[tb][i].q=v;save();rb()}
-function bump(i,d){const v=Math.max(0,N(cur[tb][i].q)+d);cur[tb][i].q=v?String(v):"";save();rb()}
+let fr=null;
+const gq=(x,k)=>k=="g"?N(x.q):N((x.rq||{})[k]);
+const tq=x=>N(x.q)+cur.rooms.reduce((a,r)=>a+N((x.rq||{})[r.id]),0);
+function frDef(){if(!fr||(fr!="all"&&fr!="g"&&!cur.rooms.some(r=>String(r.id)==fr)))fr=cur.rooms.length?String(cur.rooms[0].id):"g"}
+function setFr(k){fr=k;rb()}
+function qv(x){return tb=="fin"?(fr=="all"?tq(x):gq(x,fr)):N(x.q)}
+function setq(i,v){const x=cur[tb][i];if(tb=="fin"&&fr!="all"){if(fr=="g")x.q=v;else{x.rq=x.rq||{};x.rq[fr]=v}}else x.q=v}
+function frName(){if(fr=="all")return"الكشف النهائي (إجمالي كل الغرف)";if(fr=="g")return"عام (بدون غرفة)";const r=cur.rooms.find(r=>String(r.id)==fr);return r?r.n:""}
+function brk(x){const p=cur.rooms.filter(r=>N((x.rq||{})[r.id])>0).map(r=>r.n+": "+N(x.rq[r.id]));if(N(x.q)>0)p.push("عام: "+N(x.q));return p.join(" | ")}
+function used(){return cur[tb].filter(x=>qv(x)>0)}
+function stats(){const U=used();$("s1").textContent=U.length;$("s2").textContent=U.reduce((a,x)=>a+qv(x),0)}
+function rb(){const fin=tb=="fin";let all=false;
+ if(fin){frDef();all=fr=="all";const hasG=cur.fin.some(x=>N(x.q)>0);$("rch").innerHTML=cur.rooms.map(r=>`<button class="${fr==String(r.id)?"on":""}" onclick="setFr('${r.id}')">${esc(r.n)}</button>`).join("")+(hasG||!cur.rooms.length?`<button class="${fr=="g"?"on":""}" onclick="setFr('g')">عام</button>`:"")+`<button class="${all?"on":""}" onclick="setFr('all')" style="border-color:var(--gold)">📋 الكشف النهائي</button>`;
+  $("hnt").textContent=all?"ده كل بند مجموع من كل الغرف. اختار غرفة فوق عشان تعدل كمياتها.":(cur.rooms.length?"اكتب كميات الغرفة دي بس: "+frName()+". بعد ما تخلص كل الغرف افتح «الكشف النهائي».":"ضيف غرف من تبويب الغرف عشان تكتب كل غرفة لوحدها، أو اكتب هنا كميات عامة.")}
+ else{$("rch").innerHTML="";$("hnt").textContent="الخامات دي مطلوب من العميل توفيرها. اكتب الكمية لكل بند. (من غير أسعار)"}
+ $("addrow").classList.toggle("hide",all);
+ const L=cur[tb],f=$("q").value.trim();
+ $("body").innerHTML=L.map((x,i)=>[x,i]).filter(([x])=>(!f||x.n.includes(f))&&((!only&&!all)||qv(x)>0)).map(([x,i])=>all?`<div class="item has"><div class="n">${i+1}</div><div class="nm">${esc(x.n)}<div class="small">${esc(brk(x))}</div></div><b style="font-size:20px;color:var(--gold)">${tq(x)}</b></div>`:`<div class="item ${qv(x)>0?"has":""}"><div class="n">${i+1}</div><div class="nm">${esc(x.n)}</div><div class="step"><button onclick="bump(${i},-1)">−</button><input inputmode="decimal" value="${qv(x)||""}" onchange="up(${i},this.value)"><button onclick="bump(${i},1)">+</button></div><button class="x" onclick="rm(${i})">✕</button></div>`).join("")||'<div class="small" style="padding:14px;text-align:center">'+(all?"لسه ما كتبتش كميات في أي غرفة.":"مفيش بنود.")+'</div>';stats()}
+function up(i,v){setq(i,v);save();rb()}
+function bump(i,d){const x=cur[tb][i],v=Math.max(0,qv(x)+d);setq(i,v?String(v):"");save();rb()}
 function rm(i){if(confirm("تشيل البند؟")){cur[tb].splice(i,1);save();rb()}}
 function addI(){const n=$("ni").value.trim();if(!n)return;cur[tb].push({n,q:"",p:""});$("ni").value="";save();rb()}
 /* print */
@@ -207,12 +223,12 @@ const TOP=()=>`<div class="top"><img src="${LOGO}"><div><h1>العالمي لل�
 const FT=()=>`<div class="ft"><b>العالمي للكهرباء</b>${D.ph?" - للتواصل: "+esc(D.ph):""}<br>${esc(D.sv)}</div>`;
 const CL=()=>`<div class="cl">العميل: <b>${esc(cur.n)}</b> ${esc(cur.p||"")} ${esc(cur.a||"")}<br>التاريخ: ${esc(cur.d||new Date().toLocaleDateString("ar-EG"))}</div>`;
 function prn(){const U=used();if(!U.length){alert("اكتب كميات الأول");return}
-$("pr").innerHTML=TOP()+`<h2>${T[tb]}</h2>`+CL()+`<div class="note">الخامات دي مطلوب من العميل توفيرها (الكميات تقديرية حسب المعاينة).</div><table><thead><tr><th>م</th><th>البند</th><th>الكمية</th></tr></thead><tbody>${U.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.n)}</td><td>${N(x.q)}</td></tr>`).join("")}</tbody></table><div class="cnt">إجمالي البنود: ${U.length}</div>`+FT();window.print()}
+const fin=tb=="fin",all=fin&&fr=="all";$("pr").innerHTML=TOP()+`<h2>${fin?(all?"كشف التشطيب النهائي":"كشف التشطيب - "+esc(frName())):T[tb]}</h2>`+CL()+`<div class="note">الخامات دي مطلوب من العميل توفيرها (الكميات تقديرية حسب المعاينة).</div><table><thead><tr><th>م</th><th>البند</th><th>الكمية</th>${all?"<th>التوزيع</th>":""}</tr></thead><tbody>${U.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.n)}</td><td>${qv(x)}</td>${all?`<td style="font-size:12px">${esc(brk(x))}</td>`:""}</tr>`).join("")}</tbody></table><div class="cnt">إجمالي البنود: ${U.length} - إجمالي القطع: ${U.reduce((a,x)=>a+qv(x),0)}</div>`+FT();window.print()}
 function prInv(){const k=calc(cur);if(!cur.rooms.length){alert("ضيف غرف الأول");return}
 const rows=cur.rooms.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.n)}</td><td>${pts(r)}</td><td>${F(ramt(cur,r))}</td></tr>`).join("")+cur.ex.map(x=>`<tr><td>+</td><td>${esc(x.n)}</td><td>-</td><td>${F(N(x.v))}</td></tr>`).join("")+`<tr class="tt"><td colspan="2">الإجمالي</td><td>${k.P}</td><td>${F(k.TOT)}</td></tr>`;
 $("pr").innerHTML=TOP()+`<h2>فاتورة تنفيذ</h2>`+CL()+`<table><thead><tr><th>م</th><th>البيان</th><th>النقاط</th><th>المبلغ (ج.م)</th></tr></thead><tbody>${rows}</tbody></table><div class="box">${N(cur.disc)?`خصم: ${F(N(cur.disc))} ج.م<br>`:""}${N(cur.paid)?`مدفوع مقدماً: ${F(N(cur.paid))} ج.م<br>`:""}<span class="nt">الصافي المطلوب: ${F(k.NET)} ج.م</span></div>`+FT();window.print()}
 function waInv(){const k=calc(cur);if(!cur.rooms.length){alert("ضيف غرف الأول");return}const t=`*العالمي للكهرباء*\n${D.ph?"تليفون: "+D.ph+"\n":""}فاتورة: ${cur.n} (${cur.d||""})\n`+cur.rooms.map((r,i)=>`${i+1}. ${r.n}: ${pts(r)} نقطة = ${F(ramt(cur,r))} ج.م`).join("\n")+(cur.ex.length?"\n"+cur.ex.map(x=>`+ ${x.n}: ${F(N(x.v))} ج.م`).join("\n"):"")+`\n\nالإجمالي: ${F(k.TOT)} ج.م`+(N(cur.disc)?`\nخصم: ${F(N(cur.disc))}`:"")+(N(cur.paid)?`\nمدفوع: ${F(N(cur.paid))}`:"")+`\n*الصافي المطلوب: ${F(k.NET)} ج.م*`;window.open("https://wa.me/?text="+encodeURIComponent(t))}
-function wa(){const U=used();if(!U.length){alert("اكتب كميات الأول");return}const t=`*العالمي للكهرباء*\n${D.ph?"تليفون: "+D.ph+"\n":""}${T[tb]} (مطلوب من العميل توفيرها)\nالعميل: ${cur.n}\n`+U.map((x,i)=>`${i+1}. ${x.n}: ${x.q}`).join("\n")+`\n\nخدماتنا: ${D.sv}`;window.open("https://wa.me/?text="+encodeURIComponent(t))}
+function wa(){const U=used();if(!U.length){alert("اكتب كميات الأول");return}const t=`*العالمي للكهرباء*\n${D.ph?"تليفون: "+D.ph+"\n":""}${tb=="fin"?(fr=="all"?"كشف التشطيب النهائي":"كشف التشطيب - "+frName()):T[tb]} (مطلوب من العميل توفيرها)\nالعميل: ${cur.n}\n`+U.map((x,i)=>`${i+1}. ${x.n}: ${qv(x)}`).join("\n")+`\n\nخدماتنا: ${D.sv}`;window.open("https://wa.me/?text="+encodeURIComponent(t))}
 function shareNow(){if(!cur){toast("افتح فاتورة الأول");return}if(view=="mat")wa();else waInv()}
 /* more */
 function rmore(){$("own").value=D.own;$("ph").value=D.ph;$("sv").value=D.sv;$("ds").value=D.ds;$("dp_").innerHTML=`<div class="pl"><span>سعر النقطة (موحد)</span><input inputmode="decimal" value="${D.pr.uni}" placeholder="0" oninput="D.pr.uni=this.value;save()"></div>`+TYPES.map(t=>`<div class="pl"><span>${t[1]}</span><input inputmode="decimal" value="${D.pr.t[t[0]]||""}" placeholder="0" oninput="D.pr.t['${t[0]}']=this.value;save()"></div>`).join("")}
