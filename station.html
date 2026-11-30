@@ -223,10 +223,18 @@ function drawD(){dFix();const m=n($("dm").value),y=n($("dy").value),days=new Dat
 let pw=$("dw0").value,pe=$("de0").value,tw=0,te=0,s="<tr><th rowspan=2>التاريخ</th><th colspan=3>قراءة عداد المياه يوميا</th><th colspan=3>قراءة عداد الكهرباء يوميا</th><th rowspan=2>الكهرباء الفعلية<br>(× 60)</th></tr><tr><th>سابقة</th><th>حالية</th><th>الفرق</th><th>سابقة</th><th>حالية</th><th>الفرق</th></tr>";
 for(let i=0;i<days;i++){const wd=DN[new Date(y,m-1,i+1).getDay()],cw=D3.w[i]===undefined?"":D3.w[i],ce=D3.e[i]===undefined?"":D3.e[i];
 const dw=(cw!==""&&pw!=="")?n(cw)-n(pw):"",de=(ce!==""&&pe!=="")?n(ce)-n(pe):"";if(dw!=="")tw+=dw;if(de!=="")te+=de;
-s+=`<tr><td style="white-space:nowrap">${wd} ${y}/${String(m).padStart(2,"0")}/${String(i+1).padStart(2,"0")}</td><td>${cw!==""?fmt(pw):""}</td><td><input type="number" value="${cw}" oninput="D3.w[${i}]=this.value;rD()" onchange="rD()"></td><td class="r">${fmt(dw)}</td><td>${ce!==""?fmt(pe):""}</td><td><input type="number" value="${ce}" oninput="D3.e[${i}]=this.value;rD()" onchange="rD()"></td><td class="r">${fmt(de)}</td><td class="r">${de===""?"":fmt(de*k)}</td></tr>`;
+s+=`<tr><td style="white-space:nowrap">${wd} ${y}/${String(m).padStart(2,"0")}/${String(i+1).padStart(2,"0")}</td><td class="pw${i}">${cw!==""?fmt(pw):""}</td><td><input type="number" value="${cw}" oninput="D3.w[${i}]=this.value;rCalc()" onchange="drawD()"></td><td class="r dw${i}">${fmt(dw)}</td><td class="pe${i}">${ce!==""?fmt(pe):""}</td><td><input type="number" value="${ce}" oninput="D3.e[${i}]=this.value;rCalc()" onchange="drawD()"></td><td class="r de${i}">${fmt(de)}</td><td class="r dk${i}">${de===""?"":fmt(de*k)}</td></tr>`;
 if(cw!=="")pw=cw;if(ce!=="")pe=ce}
-s+=`<tr class="r"><td>الإجمالي</td><td></td><td></td><td>${fmt(tw)}</td><td></td><td></td><td>${fmt(te)}</td><td>${fmt(te*k)}</td></tr>`;$("dt").innerHTML=s;D3.tw=tw;D3.te=te;dchart();d3B()}
+s+=`<tr class="r"><td>الإجمالي</td><td></td><td></td><td id="tw_">${fmt(tw)}</td><td></td><td></td><td id="te_">${fmt(te)}</td><td id="tk_">${fmt(te*k)}</td></tr>`;$("dt").innerHTML=s;D3.tw=tw;D3.te=te;dchart();d3B()}
 let _rt=null;function rD(){clearTimeout(_rt);_rt=setTimeout(()=>{const a=document.activeElement,i=a&&a.parentNode?[...$("dt").querySelectorAll("input")].indexOf(a):-1;drawD();if(i>=0){const x=$("dt").querySelectorAll("input")[i];x&&x.focus()}},700)}
+let _dc=null;function rCalc(){const m=n($("dm").value),y=n($("dy").value),days=new Date(y,m,0).getDate(),k=60;let pw=$("dw0").value,pe=$("de0").value,tw=0,te=0;
+for(let i=0;i<days;i++){const cw=D3.w[i]===undefined?"":D3.w[i],ce=D3.e[i]===undefined?"":D3.e[i];
+const dw=(cw!==""&&pw!=="")?n(cw)-n(pw):"",de=(ce!==""&&pe!=="")?n(ce)-n(pe):"";if(dw!=="")tw+=dw;if(de!=="")te+=de;
+const q=(c,v)=>{const e=$("dt").querySelector("."+c+i);if(e)e.textContent=v};
+q("pw",cw!==""?fmt(pw):"");q("dw",fmt(dw));q("pe",ce!==""?fmt(pe):"");q("de",fmt(de));q("dk",de===""?"":fmt(de*k));
+if(cw!=="")pw=cw;if(ce!=="")pe=ce}
+const T=(id,v)=>{const e=$(id);if(e)e.textContent=v};T("tw_",fmt(tw));T("te_",fmt(te));T("tk_",fmt(te*k));
+D3.tw=tw;D3.te=te;clearTimeout(_dc);_dc=setTimeout(dchart,600)}
 function d3Done(){const b=$("d3b"),i=$("d3s");if(!b||!i)return;b.textContent=i.value||"اسم المحطة";i.style.display="none";b.style.display=""}
 function d3B(){if(document.activeElement!==$("d3s"))d3Done()}
 function d3Edit(){const b=$("d3b"),i=$("d3s");b.style.display="none";i.style.display="";i.focus();i.select()}
@@ -412,4 +420,4 @@ const _pa=buildPF;buildPF=function(){const el=$("pf");if(el&&el.classList)el.cla
 try{document.getElementById("splg").src=document.querySelector('link[rel="icon"]').href}catch(e){}
 try{document.getElementById("spn").textContent=($("st")&&$("st").value)||""}catch(e){}
 let done=false;const hide=()=>{if(done)return;done=true;s.classList.add("out");setTimeout(()=>{s.remove()},700)};
-s.addEventListener("click",hide);setTimeout(hide,2200)})()</script><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw-station.js").catch(()=>{})}</script><div class="noprint" style="text-align:center;font-size:11px;color:#94a3b8;margin:6px 0 2px">إصدار 23 — تحديث ٣٠ نوفمبر ٢٠٢٦</div></body></html>
+s.addEventListener("click",hide);setTimeout(hide,2200)})()</script><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw-station.js").catch(()=>{})}</script><div class="noprint" style="text-align:center;font-size:11px;color:#94a3b8;margin:6px 0 2px">إصدار 24 — تحديث ٣٠ نوفمبر ٢٠٢٦</div></body></html>
