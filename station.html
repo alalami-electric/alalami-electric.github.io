@@ -72,17 +72,19 @@ html,body{padding:0!important;margin:0!important}
 .pf.pfr tr:first-child th:nth-last-child(1){width:12mm;font-size:7px}
 .pf.pfr tr:first-child th,.pf.pfr tr:nth-child(2) th{font-size:8px}
 .pf.pfr tr:nth-child(2) th{writing-mode:vertical-rl;padding:0;height:10mm;font-size:8px}
-#pf[data-c="2"]>table.pfr{flex:0 0 auto}
-.pf.pfr td,.pf.pfr th{font-size:10px;height:8.5mm}
+#pf[data-c="2"]>table.pfr{flex:1 1 auto}
+#pf[data-c="2"]>table{flex:0 0 auto}
+#pf[data-c="2"]>table.pfr{flex:1 1 auto}
+.pf.pfr td,.pf.pfr th{font-size:10px;height:4.5mm}
 .pf.pfr td:nth-child(2){white-space:normal!important;font-size:8px}
 }
 @media print and (orientation:landscape){
-#pf[data-c="2"]>table.pfr{flex:0 0 auto}
-.pf.pfr td,.pf.pfr th{font-size:11px;height:8.2mm}
+#pf[data-c="2"]>table.pfr{flex:1 1 auto}
+.pf.pfr td,.pf.pfr th{font-size:11px;height:4.5mm}
 }
 @media print and (orientation:portrait){
-#pf[data-c="2"]>table.pfr{flex:0 0 auto}
-.pf.pfr td,.pf.pfr th{font-size:10px;height:8.5mm}
+#pf[data-c="2"]>table.pfr{flex:1 1 auto}
+.pf.pfr td,.pf.pfr th{font-size:10px;height:4.5mm}
 
 }</style><style>@media print{
 #pf.all{display:block!important;min-height:0!important;border:none!important;border-radius:0!important;padding:0!important;zoom:1!important;isolation:auto;background:none!important}
@@ -96,8 +98,8 @@ html,body{padding:0!important;margin:0!important}
 .pgw[data-c="2"]{min-height:0;border:none;border-radius:0;padding:0;zoom:1;display:flex!important;height:276mm;align-items:center;justify-content:center;overflow:hidden}
 .pgw[data-c="2"]>.rot{box-sizing:border-box;position:static;transform:rotate(90deg);flex:0 0 auto;width:270mm;height:184mm;border:2mm double #0b3c5d;border-radius:3mm;padding:1.5mm 3mm;display:flex;flex-direction:column;isolation:isolate;background:#fff}
 .pgw[data-c="2"]>.rot>h1,.pgw[data-c="2"]>.rot>.spr{flex:0 0 auto}
-.pgw[data-c="2"]>.rot>table{flex:1 1 auto}
-.pgw[data-c="2"]>.rot>table.pfr{flex:0 0 auto}
+.pgw[data-c="2"]>.rot>table{flex:0 0 auto}
+.pgw[data-c="2"]>.rot>table.pfr{flex:1 1 auto}
 .pgw[data-c="2"]>.rot>table:last-of-type{flex:0 0 auto;margin-top:auto}
 .pgw[data-c="2"]>.rot>.spf{flex:0 0 auto;margin-top:0!important}
 }</style><style>
@@ -410,4 +412,4 @@ const _pa=buildPF;buildPF=function(){const el=$("pf");if(el&&el.classList)el.cla
 try{document.getElementById("splg").src=document.querySelector('link[rel="icon"]').href}catch(e){}
 try{document.getElementById("spn").textContent=($("st")&&$("st").value)||""}catch(e){}
 let done=false;const hide=()=>{if(done)return;done=true;s.classList.add("out");setTimeout(()=>{s.remove()},700)};
-s.addEventListener("click",hide);setTimeout(hide,2200)})()</script><div class="noprint" style="text-align:center;font-size:11px;color:#94a3b8;margin:6px 0 2px">إصدار 21 — تحديث ٣٠ نوفمبر ٢٠٢٦</div></body></html>
+s.addEventListener("click",hide);setTimeout(hide,2200)})()</script><div class="noprint" style="text-align:center;font-size:11px;color:#94a3b8;margin:6px 0 2px">إصدار 22 — تحديث ٣٠ نوفمبر ٢٠٢٦</div></body></html>
