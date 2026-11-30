@@ -22,7 +22,7 @@ li:nth-child(1){animation-delay:.3s}li:nth-child(2){animation-delay:.8s}li:nth-c
 @keyframes pu{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
 @keyframes sh{0%,55%{left:-60%}100%{left:130%}}
 .b svg{width:26px;height:26px}
-.cnt{font-size:13px;color:#ffc324;margin-top:12px;opacity:0;transition:opacity .8s}.cnt.on{opacity:1}.note{font-size:13px;color:#8fa0c8;margin-top:12px}
+.cnt{font-size:14px;color:#ffc324;margin-top:12px}.note{font-size:13px;color:#8fa0c8;margin-top:12px}
 .hint{font-size:12px;color:#7083ad;margin-top:10px;line-height:1.6}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}li{opacity:1;transform:none}}
 </style></head><body><div class="bg"></div><div class="w">
@@ -31,14 +31,14 @@ li:nth-child(1){animation-delay:.3s}li:nth-child(2){animation-delay:.8s}li:nth-c
 <h1>تطبيق العالمي للكهرباء</h1><div class="sub">فواتير وحساب الشغل للكهربائي</div>
 <ul><li>احسب نقاط الكهرباء بسهولة</li><li>اعمل فاتورة PDF وابعتها واتساب</li><li>اطلع كشف الخامات للعميل</li><li>شغال من غير نت، ومن غير إعلانات</li></ul>
 <a class="b" href="https://github.com/alalami-electric/alalami-electric.github.io/releases/download/v6/Alami-Invoices-v6.apk" download>تحميل التطبيق <svg viewBox="0 0 24 24" fill="none" stroke="#10240f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 5 5-5M5 20h14"/></svg></a>
-<div class="cnt" id="cnt" hidden></div><div class="note">الحجم 189 كيلوبايت &bull; إصدار 6</div>
+<div class="cnt on" id="cnt">تم تحميل التطبيق ٠ مرة</div><div class="note">الحجم 189 كيلوبايت &bull; إصدار 6</div>
 <div class="hint">لو التحميل مابدأش من فيسبوك أو واتساب، افتح اللينك من متصفح الموبايل (كروم).<br>بعد التحميل افتح الملف واسمح بالتثبيت.</div>
 </div><script>
 (function(){
 var NS="alalami-electric-app",K="dl-v6-prod",B="https://abacus.jasoncameron.dev/";
 function ar(n){return String(n).replace(/\d/g,function(d){return"٠١٢٣٤٥٦٧٨٩"[d]})}
 var c=document.getElementById("cnt");
-function show(v){if(typeof v==="number"&&v>0){c.textContent="تم تحميل التطبيق "+ar(v)+" مرة";c.hidden=false;setTimeout(function(){c.className="cnt on"},30)}}
+function show(v){if(typeof v==="number"&&v>=0){c.textContent="تم تحميل التطبيق "+ar(v)+" مرة"}}
 function tm(u,o){var a=new AbortController();setTimeout(function(){a.abort()},6000);o=o||{};o.signal=a.signal;return fetch(u,o).then(function(r){return r.ok?r.json():null}).then(function(j){return j&&j.value}).catch(function(){return null})}
 tm(B+"get/"+NS+"/"+K).then(show);
 document.querySelector(".b").addEventListener("click",function(){tm(B+"hit/"+NS+"/"+K,{keepalive:true}).then(show)});
