@@ -111,7 +111,7 @@ html,body{padding:0!important;margin:0!important}
 #spl .sps{font-size:14px;opacity:.92;margin-top:8px}
 @keyframes spup{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 </style></head><body><div id="spl" class="noprint"><div class="spc"><img id="splg" alt=""><div id="spn" class="spt"></div><div class="sps">برعاية العالمي للكهرباء</div></div></div><div class="hero noprint"><div class="bub" style="width:90px;height:90px;top:-30px;right:8%"></div><div class="bub" style="width:50px;height:50px;top:40px;left:10%;animation-delay:-3s"></div><div class="t">💧 منظومة تقارير المحطة</div><div class="s" id="hs"></div><div class="d" id="hd"></div><svg viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M0 30 Q150 0 300 30 T600 30 T900 30 T1200 30 V60 H0Z" fill="#fff"/></svg></div><div class="w">
-<div class="c noprint" style="text-align:center"><button onclick="tab(1)">تقرير التشغيل</button><button onclick="tab(2)">الساعات الإضافية / الورديات</button><button onclick="tab(3)">القراءات اليومية</button><button onclick="tab(4)">المولد</button></div><div class="c noprint"><h2>الأرشيف (التقارير المحفوظة)</h2><div class="row"><label>اسم الحفظ<input id="an" placeholder="مثال: أكتوبر 2026 - كفر الشرفا"></label></div><button onclick="aSave()">حفظ التقرير الحالي في الأرشيف</button><button onclick="aExp()">نسخة احتياطية (تصدير)</button><button onclick="document.getElementById('imp').click()">استيراد نسخة</button><input type="file" id="imp" accept=".json" style="display:none" onchange="aImp(this)"><table id="at" style="margin-top:8px"></table><p style="font-size:12px;margin:4px 0 0">الشغل الحالي بيتحفظ تلقائيًا في المتصفح، والأرشيف لحفظ كل شهر باسمه.</p></div><div class="c noprint" id="shc"><h2>مشاركة وتصدير (التبويب الحالي)</h2><button onclick="pAll()">🖨️ طباعة كل النماذج</button><button onclick="shShare()">مشاركة (واتساب وغيره)</button><button onclick="shWA()">واتساب نص</button><button onclick="shPrint()">طباعة / PDF</button><button onclick="shImg(false)">صورة PNG</button><button onclick="shXls()">إكسل</button><button onclick="shCsv()">CSV</button><button onclick="shJson()">JSON</button><p style="font-size:12px;margin:4px 0 0">PDF: من نافذة الطباعة اختر "حفظ كـ PDF". الطباعة A4 عربي، التقرير طولي والورديات عرضي.</p></div><div id="t1"><h1>تقرير التشغيل الشهري للمحطة</h1>
+<div class="c noprint" style="text-align:center"><button onclick="tab(1)">تقرير التشغيل</button><button onclick="tab(2)">الساعات الإضافية / الورديات</button><button onclick="tab(3)">القراءات اليومية</button><button onclick="tab(4)">المولد</button></div><div class="c noprint"><h2>الأرشيف (التقارير المحفوظة)</h2><div class="row"><label>اسم الحفظ<input id="an" placeholder="مثال: أكتوبر 2026 - كفر الشرفا"></label></div><button onclick="aSave()">حفظ التقرير الحالي في الأرشيف</button><button onclick="aExp()">📤 تصدير نسخة احتياطية كاملة</button><button onclick="document.getElementById('imp').click()">📥 استعادة من نسخة احتياطية</button><input type="file" id="imp" accept=".json" style="display:none" onchange="aImp(this)"><table id="at" style="margin-top:8px"></table><p style="font-size:12px;margin:4px 0 0">الشغل الحالي بيتحفظ تلقائيًا في المتصفح، والأرشيف لحفظ كل شهر باسمه. النسخة الاحتياطية بتشمل كل حاجة: الأرشيف، قراءات كل الشهور، الموظفين، المعدات، والإعدادات.</p></div><div class="c noprint" id="shc"><h2>مشاركة وتصدير (التبويب الحالي)</h2><button onclick="pAll()">🖨️ طباعة كل النماذج</button><button onclick="shShare()">مشاركة (واتساب وغيره)</button><button onclick="shWA()">واتساب نص</button><button onclick="shPrint()">طباعة / PDF</button><button onclick="shImg(false)">صورة PNG</button><button onclick="shXls()">إكسل</button><button onclick="shCsv()">CSV</button><button onclick="shJson()">JSON</button><p style="font-size:12px;margin:4px 0 0">PDF: من نافذة الطباعة اختر "حفظ كـ PDF". الطباعة A4 عربي، التقرير طولي والورديات عرضي.</p></div><div id="t1"><h1>تقرير التشغيل الشهري للمحطة</h1>
 <div class="c"><div class="row"><label>المحطة<input id="st" value="محطة مياه كفر الشرفا الغربي"></label><label>الشهر<input id="mo" value="أكتوبر 2026"></label></div></div>
 <div class="k c"><div>المياه المنتجة (م³)<b id="kW">0</b></div><div>الكلور (حقن)<b id="kC">0</b></div><div>استهلاك الكهرباء (ك.و.س)<b id="kE">0</b></div><div>السولار المتبقي (لتر)<b id="kD">0</b></div></div>
 <div class="c"><h2>الطلمبات</h2><table id="pt"><tr><th>نوع المعدة</th><th>القدرة</th><th>الحالة</th><th>ساعات التشغيل</th><th>معدل التصرف الفعلي م³/س</th><th>كمية المياه المنتجة</th></tr></table><button onclick="addP()">+ طلمبة</button>
@@ -420,4 +420,61 @@ const _pa=buildPF;buildPF=function(){const el=$("pf");if(el&&el.classList)el.cla
 try{document.getElementById("splg").src=document.querySelector('link[rel="icon"]').href}catch(e){}
 try{document.getElementById("spn").textContent=($("st")&&$("st").value)||""}catch(e){}
 let done=false;const hide=()=>{if(done)return;done=true;s.classList.add("out");setTimeout(()=>{s.remove()},700)};
-s.addEventListener("click",hide);setTimeout(hide,2200)})()</script><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw-station.js").catch(()=>{})}</script><div class="noprint" style="text-align:center;font-size:11px;color:#94a3b8;margin:6px 0 2px">إصدار 24 — تحديث ٣٠ نوفمبر ٢٠٢٦</div></body></html>
+s.addEventListener("click",hide);setTimeout(hide,2200)})()</script><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw-station.js").catch(()=>{})}
+/* autosave draft: persist selected tab; archive save clears only the current month draft */
+const _snapD=snap;
+snap=function(){const o=_snapD();o.tb=CUR;return o};
+function draftClear(){
+  try{
+    const key=n($("dy").value)+"-"+n($("dm").value);
+    if(D3M[key])delete D3M[key];
+    D3={w:[],e:[]};$("dw0").value="";$("de0").value="";dCur=key;
+    const p=dPrevOpen();if(p.w!=="")$("dw0").value=p.w;if(p.e!=="")$("de0").value=p.e;
+    drawD();
+  }catch(e){}
+  try{
+    ["ws","we","cr","pp","en","es","ee","ef","eh","n1","n2","n3","n4","gh","gb"].forEach(i=>{const el=$(i);if(el)el.value=""});
+    P.forEach(p=>{p[3]=""});draw();calc();
+  }catch(e){}
+  try{E.forEach(e=>{e.d=[]});drawR()}catch(e){}
+  try{
+    GL={s:"",e:""};GU={s:"",e:""};
+    ["gb0","gad"].forEach(i=>{const el=$(i);if(el)el.value=""});
+    drawG();
+  }catch(e){}
+  auto();
+}
+aSave=function(){
+  const k=$("an").value.trim();if(!k){alert("اكتب اسم للحفظ");return}
+  const a=A();if(a[k]&&!confirm("الاسم موجود، استبداله؟"))return;
+  a[k]={t:new Date().toLocaleString("ar-EG"),s:snap()};localStorage.arch=JSON.stringify(a);aDraw();
+  draftClear();
+  alert("تم الحفظ في الأرشيف، واتمسحت مسودة الشهر الحالي عشان تبدأ شهر جديد. البيانات موجودة في الأرشيف في أي وقت.")
+};
+try{const o=JSON.parse(localStorage.cur||"{}");if(o.tb&&+o.tb>=1&&+o.tb<=5)tab(+o.tb)}catch(e){}
+
+/* full backup / restore */
+aExp=function(){
+  let ab={};try{ab=JSON.parse(localStorage.about||"{}")}catch(e){}
+  const o={v:2,app:"station",arch:A(),cur:snap(),about:ab};
+  const txt=JSON.stringify(o,null,1);
+  let f=null;try{f=new File(["\ufeff"+txt],"station-backup.json",{type:"application/json"})}catch(e){}
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]})){
+    navigator.share({files:[f],title:"نسخة احتياطية - منظومة تقارير المحطة"}).catch(e=>{if(!e||e.name!=="AbortError")dl("station-backup.json",txt,"application/json")});
+  }else dl("station-backup.json",txt,"application/json");
+};
+function aRestore(o){
+  if(!o||typeof o!=="object"||(!o.arch&&!o.cur))throw new Error("bad");
+  if(!confirm("الاستعادة هتستبدل كل البيانات الحالية (الشغل الحالي والأرشيف) بالنسخة المختارة. متأكد؟"))return;
+  localStorage.arch=JSON.stringify(o.arch||{});
+  if(o.about){AB=o.about;localStorage.about=JSON.stringify(AB);try{abLoad()}catch(e){}}
+  if(o.cur){apply(o.cur);if(o.cur.tb&&+o.cur.tb>=1&&+o.cur.tb<=5)tab(+o.cur.tb)}
+  aDraw();auto();
+  alert("تمت الاستعادة بنجاح")
+}
+aImp=function(f){
+  const r=new FileReader();
+  r.onload=()=>{try{aRestore(JSON.parse(String(r.result).replace(/^\ufeff/,"")))}catch(e){alert("ملف غير صالح")}};
+  r.readAsText(f.files[0])
+};
+</script><div class="noprint" style="text-align:center;font-size:11px;color:#94a3b8;margin:6px 0 2px">إصدار 24 — تحديث ٣٠ نوفمبر ٢٠٢٦</div></body></html>
