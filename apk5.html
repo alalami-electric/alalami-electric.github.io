@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تحميل اللعبة</title>
+<style>body{font-family:Tahoma,sans-serif;background:#0b1220;color:#fff;text-align:center;padding:40px 20px}button{font:inherit;font-size:20px;font-weight:700;padding:16px 30px;border:0;border-radius:16px;background:#ffc324;color:#2b1b00}p{color:#b8c4e0;line-height:1.9}</style></head><body>
+<h2>تحميل تطبيق العالمي للكهرباء</h2><p>اضغط الزر، وبعد التحميل افتح الملف ووافق على التثبيت من مصدر غير معروف.</p>
+<button onclick="d()">تحميل التطبيق (APK)</button><p id="m"></p>
+<script>
+async function d(){const m=document.getElementById("m");m.textContent="جاري التحضير...";try{let B="";for(const f of ["app5-apk-1.txt","app5-apk-2.txt"]){const r=await fetch(f+"?v=1");if(!r.ok)throw 0;B+=(await r.text()).trim()}const a=atob(B),u=new Uint8Array(a.length);for(let i=0;i<a.length;i++)u[i]=a.charCodeAt(i);const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([u],{type:"application/vnd.android.package-archive"}));l.download="alalami-electric-v5.apk";document.body.appendChild(l);l.click();m.textContent="بدأ التحميل..."}catch(e){m.textContent="تعذر التحميل، أعد المحاولة"}}
+</script></body></html>
