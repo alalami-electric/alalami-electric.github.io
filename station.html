@@ -57,6 +57,7 @@ html,body{padding:0!important;margin:0!important}
 #pf>table{flex:1 1 auto}
 #pf>table:last-of-type{flex:0 0 auto;margin-top:auto}
 #pf>.spf{flex:0 0 auto;margin-top:0!important}
+#pf[data-c="5"]>table:last-of-type{margin-top:0}
 #pf .pfd td,#pf .pfd th{height:auto!important}
 #pf .pfg td,#pf .pfg th{height:auto!important}
 }</style><style>@media print{
@@ -307,7 +308,7 @@ abLoad();
 function abHead(){return'<div class="spr"><span><img src="'+SPL+'"> برعاية العالمي للكهرباء</span></div>'}
 const SPL=document.querySelector(".spn img").src;
 function pf5(){return'<h1>عن التطبيق</h1><table class="pf"><tr><th>الاسم</th><td>'+(AB.n||"")+'</td><th>المسمى</th><td>'+(AB.j||"")+'</td></tr><tr><th>المحطة</th><td>'+(AB.s||"")+'</td><th>الهاتف</th><td>'+(AB.p||"")+'</td></tr></table>'}
-const _bp=buildPF;buildPF=function(){_bp.call(this);if(CUR==5){$("pf").innerHTML=abHead()+pf5()+'<div class="spf">برعاية العالمي للكهرباء</div>';return}const e=$("pf");e.innerHTML=abHead()+e.innerHTML+'<div class="spf">برعاية العالمي للكهرباء</div>'};
+const _bp=buildPF;buildPF=function(){if(CUR==5){let el=$("pf");if(!el){el=document.createElement("div");el.id="pf";document.querySelector(".w").appendChild(el)}el.innerHTML=abHead()+pf5()+'<div class="spf">برعاية العالمي للكهرباء</div>';return}_bp.call(this);const e=$("pf");e.innerHTML=abHead()+e.innerHTML+'<div class="spf">برعاية العالمي للكهرباء</div>'};
 const _t5=tab;tab=function(i){_t5(i);$("t5").style.display=i==5?"":"none"};
 (function(){const nb=document.querySelector(".tabs"),b=document.createElement("button");b.textContent="ℹ️ عن التطبيق";b.setAttribute("onclick","tab(5)");nb.appendChild(b)})();
 
