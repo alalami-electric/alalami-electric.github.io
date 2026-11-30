@@ -129,8 +129,10 @@ input::placeholder{color:#7384ae}input:focus{outline:0;border-color:var(--gold);
  <div class="card"><h3><i>★</i>بيانات الشغل (بتظهر في الكشف)</h3>
   <div class="lab">الاسم</div><input id="own" oninput="setOwn()">
   <div class="lab">التليفون</div><input id="ph" oninput="setX()" inputmode="tel">
+  <div class="lab">العنوان (يظهر هنا وفي "عن التطبيق" بس، مش في الفاتورة)</div><input id="ad" oninput="setX()">
   <div class="lab">الخدمات</div><input id="sv" oninput="setX()">
   <div class="lab">وصف الشغل</div><input id="ds" oninput="setX()"></div>
+ <div class="card"><h3><i>ℹ</i>عن التطبيق</h3><div class="small" style="line-height:2"><b>العالمي للكهرباء</b> - الإصدار 6<br>فواتير وحساب الشغل وكشف الخامات للكهربائي<br>تليفون: <span id="ab_ph"></span><br>العنوان: <span id="ab_ad"></span></div></div>
  <div class="card"><h3><i>⇅</i>النسخ الاحتياطي</h3><div class="row"><button onclick="exp()">حفظ نسخة</button><button onclick="document.getElementById('imp').click()">استرجاع نسخة</button></div>
   <div class="small">كل بياناتك محفوظة على موبايلك. خد نسخة احتياطية من وقت للتاني.</div><input type="file" id="imp" class="hide" accept=".json" onchange="imp(event)"></div>
 </div>
@@ -152,7 +154,7 @@ const LOGO="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAA
 const KEY="alalami_v1";
 const TYPES=[["lt","نقطة إنارة"],["sw","نقطة مفتاح"],["so","نقطة بريزة"],["ac","نقطة تكييف"],["wh","نقطة سخان"],["tv","نقطة دش / نت / تلفون"],["ot","نقطة أخرى"]];
 const ROOMS=["غرفة نوم","غرفة ماستر","غرفة أطفال","غرفة ضيوف","ريسبشن","صالة","سفرة","مطبخ","مطبخ أمريكاني","حمام","حمام ثاني","بلكونة","مدخل","ممر","سلم","غرفة ملابس","غرفة غسيل","مكتب","سطح","جراج","محل","مخزن"];
-const DEF={own:"عبدالرحمن أحمد فتح الله",ph:"01098370371",sv:"تأسيس كهرباء، تشطيب كهرباء، صيانة وإصلاح أعطال",ds:"العالمي للكهرباء: تنفيذ كل أعمال الكهرباء بشغل نضيف ومتقن وتشطيب مرتب ومواعيد ملتزم بيها، من التأسيس لحد التسليم والصيانة.",c:[],pr:{uni:"",t:{}}};
+const DEF={own:"عبدالرحمن أحمد فتح الله",ph:"01098370371",ad:"كفر الشرفا الغربي",sv:"تأسيس كهرباء، تشطيب كهرباء، صيانة وإصلاح أعطال",ds:"العالمي للكهرباء: تنفيذ كل أعمال الكهرباء بشغل نضيف ومتقن وتشطيب مرتب ومواعيد ملتزم بيها، من التأسيس لحد التسليم والصيانة.",c:[],pr:{uni:"",t:{}}};
 let D=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY)||"{}"));D.pr=D.pr||{uni:"",t:{}};D.pr.t=D.pr.t||{};
 let cur=null,tb="est",only=false,view="inv";
 const $=i=>document.getElementById(i),save=()=>localStorage.setItem(KEY,JSON.stringify(D));
@@ -233,8 +235,9 @@ function waInv(){const k=calc(cur);if(!cur.rooms.length){alert("ضيف غرف ا
 function wa(){const U=used();if(!U.length){alert("اكتب كميات الأول");return}const t=`*العالمي للكهرباء*\n${D.ph?"تليفون: "+D.ph+"\n":""}${tb=="fin"?(fr=="all"?"كشف التشطيب النهائي":"كشف التشطيب - "+frName()):T[tb]} (مطلوب من العميل توفيرها)\nالعميل: ${cur.n}\n`+U.map((x,i)=>`${i+1}. ${x.n}: ${qv(x)}`).join("\n")+`\n\nخدماتنا: ${D.sv}`;window.open("https://wa.me/?text="+encodeURIComponent(t))}
 function shareNow(){if(!cur){toast("افتح فاتورة الأول");return}if(view=="mat")wa();else waInv()}
 /* more */
-function rmore(){$("own").value=D.own;$("ph").value=D.ph;$("sv").value=D.sv;$("ds").value=D.ds;$("dp_").innerHTML=`<div class="pl"><span>سعر النقطة (موحد)</span><input inputmode="decimal" value="${D.pr.uni}" placeholder="0" oninput="D.pr.uni=this.value;save()"></div>`+TYPES.map(t=>`<div class="pl"><span>${t[1]}</span><input inputmode="decimal" value="${D.pr.t[t[0]]||""}" placeholder="0" oninput="D.pr.t['${t[0]}']=this.value;save()"></div>`).join("")}
-function setX(){D.ph=$("ph").value;D.sv=$("sv").value;D.ds=$("ds").value;save()}
+function rmore(){$("own").value=D.own;$("ph").value=D.ph;setAb();$("ad").value=D.ad||"";$("sv").value=D.sv;$("ds").value=D.ds;$("dp_").innerHTML=`<div class="pl"><span>سعر النقطة (موحد)</span><input inputmode="decimal" value="${D.pr.uni}" placeholder="0" oninput="D.pr.uni=this.value;save()"></div>`+TYPES.map(t=>`<div class="pl"><span>${t[1]}</span><input inputmode="decimal" value="${D.pr.t[t[0]]||""}" placeholder="0" oninput="D.pr.t['${t[0]}']=this.value;save()"></div>`).join("")}
+function setAb(){$("ab_ph").textContent=D.ph||"";$("ab_ad").textContent=D.ad||""}
+function setX(){setAb();D.ph=$("ph").value;D.ad=$("ad").value;D.sv=$("sv").value;D.ds=$("ds").value;save()}
 function setOwn(){D.own=$("own").value;save();$("owner").textContent=D.own}
 function exp(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:"application/json"}));a.download="alalami-backup.json";a.click()}
 function imp(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{D=Object.assign({},DEF,JSON.parse(r.result));D.pr=D.pr||{uni:"",t:{}};D.c.forEach(fix);save();cur=null;nav("inv");toast("تم الاسترجاع")}catch(x){alert("ملف غلط")}};r.readAsText(f)}
