@@ -644,8 +644,30 @@ LED.verify=r=>{const M=LED.model(r);const st=LED.steps(M);const rb=LED.rebuild(s
  // every element belongs to a stencil class or is a straight cut
  const covered=new Set();cls.list.forEach(c=>c.idx&&c.idx.forEach(i=>covered.add(i)));cls.straight.forEach(i=>covered.add(i));
  const all=covered.size==M.els.length;
- const ok=A<1e-6&&sumErr<.06&&dispErr<.051&&packErr<1e-6&&sc.poly<.4&&sc.fan<.4&&all;
- return{ok:ok,M:M,st:st,dsp:dsp,pk:pk,cls:cls,bd:bd,A:A,sumErr:sumErr,dispErr:dispErr,packErr:packErr,sc:sc,all:all,total:pk.total,drv:LED.driver(M,pk.total)}};
+ const mk=LED.marks(M);const mc=LED.marksCheck(M,mk);
+ const ok=A<1e-6&&sumErr<.06&&dispErr<.051&&packErr<1e-6&&sc.poly<.4&&sc.fan<.4&&all&&mc.ok;
+ return{mk:mk,mc:mc,ok:ok,M:M,st:st,dsp:dsp,pk:pk,cls:cls,bd:bd,A:A,sumErr:sumErr,dispErr:dispErr,packErr:packErr,sc:sc,all:all,total:pk.total,drv:LED.driver(M,pk.total)}};
+
+// ---- marking steps: one point / one line per step, measured from walls and the previous point
+LED.marks=M=>{const pts=[],S=[],tol=.6;const W=M.room.W,L=M.room.L;
+ const reg=p=>{for(let i=0;i<pts.length;i++)if(Math.hypot(pts[i][0]-p[0],pts[i][1]-p[1])<tol)return{id:i,isNew:false};pts.push(p.slice());return{id:pts.length-1,isNew:true}};
+ const wall=p=>({x:r1(Math.min(p[0],W-p[0])),xs:p[0]<=W-p[0]?"الشمال":"اليمين",y:r1(Math.min(p[1],L-p[1])),ys:p[1]<=L-p[1]?"فوق":"تحت",X:r1(p[0]),Y:r1(p[1])});
+ const geo=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1];return{len:r1(Math.hypot(dx,dy)),ang:r1(((Math.atan2(dy,dx)*DEG)%180+180)%180)}};
+ M.els.forEach((e,i)=>{const n=e.v.length;let prev=null,first=null;
+  for(let j=0;j<n;j++){const p=e.v[j];const g=reg(p);
+   if(j==0){first=g.id;if(g.isNew)S.push({e:i,j:j,kind:"pt",pid:g.id,p:p,isNew:true,w:wall(p),c:e.c,closed:e.closed,n:n,start:true});prev=g.id;continue}
+   const a=pts[prev],b=p;S.push(Object.assign({e:i,j:j,kind:"ln",pid:g.id,from:prev,p:p,a:a,isNew:g.isNew,w:wall(p),c:e.c,closed:e.closed,n:n},geo(a,b),{cut:null}));prev=g.id}
+  if(e.closed){const a=pts[prev],b=pts[first];S.push(Object.assign({e:i,j:n,kind:"ln",pid:first,from:prev,p:b,a:a,isNew:false,w:wall(b),c:e.c,closed:true,n:n,close:true},geo(a,b)))}});
+ (M.dots||[]).forEach((p,i)=>S.push({e:-1,kind:"dot",p:p,w:wall(p),di:i+1}));
+ return{S:S,pts:pts}};
+// replay: every line step must land on its recorded wall measurements when walked from the previous point
+LED.marksCheck=(M,mk)=>{let max=0;mk.S.forEach(s=>{if(s.kind!="ln")return;const a=[r1(s.a[0]),r1(s.a[1])],b=[s.w.X,s.w.Y];const dx=b[0]-a[0],dy=b[1]-a[1];const L2=Math.hypot(dx,dy);const ang=((Math.atan2(dy,dx)*DEG)%180+180)%180;
+  let da=Math.abs(ang-s.ang);da=Math.min(da,180-da);max=Math.max(max,Math.abs(L2-s.len),da*Math.PI/180*s.len)});
+ // every vertex of every element is reached by some step
+ let miss=0;M.els.forEach(e=>e.v.forEach(p=>{if(!mk.pts.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<.7))miss++}));
+ // every segment of every element is drawn by a line step
+ let segMiss=0;M.els.forEach((e,i)=>LED.segsOf(e).forEach(([a,b])=>{if(!mk.S.some(s=>s.e==i&&s.kind=="ln"&&((Math.hypot(s.a[0]-a[0],s.a[1]-a[1])<.7&&Math.hypot(s.p[0]-b[0],s.p[1]-b[1])<.7))))segMiss++}));
+ return{err:max,miss:miss,segMiss:segMiss,ok:max<.5&&!miss&&!segMiss}};
 
 // ================= LED UI =================
 LED.pal=()=>LCP;
@@ -659,7 +681,17 @@ LED.room=(r,o)=>{o=o||{};const M=o.M||LED.model(r);const u=unit(r),W=r.W,L=r.L,p
  s+=`<rect x="0" y="0" width="${W}" height="${L}" fill="none" stroke="#1e293b" stroke-width="${u*.5}"/>`;
  // centre mark
  const cx=M.cx,cy=M.cy,cs=u*1.1;s+=`<path d="M${cx-cs} ${cy}H${cx+cs}M${cx} ${cy-cs}V${cy+cs}" stroke="#0f172a" stroke-width="${u*.12}"/><circle cx="${cx}" cy="${cy}" r="${u*.35}" fill="#0f172a"/>`;
- M.els.forEach((e,i)=>{if(i<k&&!(o.hi!=null&&i==o.hi))s+=LED.lineSVG(e,u)});s+=LED.dotsSVG(M,u);
+ if(o.mk){const S=o.mk.S,cur=k>0?S[k-1]:null;const seg=(c,a,b,hi)=>{const P=hi?"#dc2626":(LCP[c]||LCP.w),w=Math.max(2.2,u*.2);return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${hi?"#ef4444":P}" stroke-opacity=".28" stroke-width="${w*2.6}" stroke-linecap="round"/><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${P}" stroke-width="${hi?w*1.4:w}" stroke-linecap="round"/>`};
+  const many=o.mk.pts.length>60;const shown=new Set();
+  S.forEach((t,i)=>{if(i>=k)return;if(t.kind=="ln"){s+=seg(t.c,t.a,t.p,i==k-1);}else if(t.kind=="dot")s+=`<circle cx="${t.p[0]}" cy="${t.p[1]}" r="${u*.9}" fill="#0f172a"/>`});
+  S.forEach((t,i)=>{if(i>=k||t.kind=="dot"||many)return;if(t.isNew&&i<k-1){s+=`<circle cx="${t.p[0]}" cy="${t.p[1]}" r="${u*.3}" fill="#0f172a"/>`+txt(t.pid+1,t.p[0]+u*.75,t.p[1]-u*.7,u*.55,{c:"#334155",w:700})}});
+  if(cur){const p=cur.p,nx=p[0]<=W-p[0]?0:W,ny=p[1]<=L-p[1]?0:L;
+   s+=`<path d="M${nx} ${p[1]}H${p[0]}M${p[0]} ${ny}V${p[1]}" stroke="#2563eb" stroke-width="${u*.11}" stroke-dasharray="${u*.35} ${u*.25}"/>`+txt(f1(Math.abs(p[0]-nx)),(nx+p[0])/2,p[1]-u*.8,u*.8,{c:"#1d4ed8",w:800})+txt(f1(Math.abs(p[1]-ny)),p[0]+u*.8,(ny+p[1])/2,u*.8,{c:"#1d4ed8",w:800,r:-90});
+   if(cur.kind=="ln"){s+=`<circle cx="${cur.a[0]}" cy="${cur.a[1]}" r="${u*.55}" fill="#2563eb" stroke="#fff" stroke-width="${u*.1}"/>`+txt(cur.from+1,cur.a[0],cur.a[1],u*.6,{c:"#fff",w:800});const mx=(cur.a[0]+p[0])/2,my=(cur.a[1]+p[1])/2;s+=txt(f1(cur.len),mx+u*.9,my-u*.9,u*.8,{c:"#b91c1c",w:800})}
+   if(cur.kind=="dot")s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${u*.9}" fill="#dc2626" stroke="#fff" stroke-width="${u*.12}"/>`;else s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${u*.65}" fill="#dc2626" stroke="#fff" stroke-width="${u*.12}"/>`+txt(cur.pid+1,p[0],p[1],u*.7,{c:"#fff",w:800})}
+ }else{M.els.forEach((e,i)=>{if(i<k&&!(o.hi!=null&&i==o.hi))s+=LED.lineSVG(e,u)});s+=LED.dotsSVG(M,u)}
+ if(!o.mk)
+ 
  if(o.hi!=null&&o.hi<k){const e=M.els[o.hi];s+=LED.lineSVG(e,u,{hi:1});
   if(e.v.length<=9)e.v.forEach((p,j)=>{const nx=p[0]<=W-p[0]?0:W,ny=p[1]<=L-p[1]?0:L;s+=`<path d="M${nx} ${p[1]}H${p[0]}M${p[0]} ${ny}V${p[1]}" stroke="#2563eb" stroke-width="${u*.09}" stroke-dasharray="${u*.35} ${u*.25}"/>`+txt(f1(Math.abs(p[0]-nx)),(nx+p[0])/2,p[1]-u*.65,u*.62,{c:"#1d4ed8",w:700})+txt(f1(Math.abs(p[1]-ny)),p[0]+u*.65,(ny+p[1])/2,u*.62,{c:"#1d4ed8",w:700,r:-90})});
   e.v.forEach((p,j)=>{s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${u*.55}" fill="#dc2626" stroke="#fff" stroke-width="${u*.1}"/>`+txt(j+1,p[0],p[1],u*.62,{c:"#fff",w:800})})}
@@ -706,7 +738,7 @@ function ledD(n){ledStop();const r=ledR();const d=LED.get(n);LS.n=n;
  scr(`<div class="top"><button class="ib" data-l="gal">‹</button><h1>${n}. ${d.t}</h1></div><div class="body"><div id="ldp"></div><div id="ldm"></div>
  <div class="two"><div><label class="lb">عرض الرسمة (سم)</label><input class="in" id="lw" inputmode="decimal" value="${LS.tmp.W}"></div><div><label class="lb">&nbsp;</label><button class="btn2" data-l="fit" style="width:100%;height:46px">ظبّط على السقف</button></div></div>
  <div class="two"><div><label class="lb">نقطة المركز من الشمال (سم)</label><input class="in" id="lx" inputmode="decimal" value="${LS.tmp.cx}"></div><div><label class="lb">نقطة المركز من فوق (سم)</label><input class="in" id="ly" inputmode="decimal" value="${LS.tmp.cy}"></div></div>
- <div class="note">السقف ${r.W} × ${r.L} سم — الرسمة بتتحط من نقطة المركز، وكل المقاسات بتتحسب من نفس الرسمة.</div>
+
  <button class="btn2 y2" style="width:100%;margin-top:10px;padding:14px" data-l="put">${r.led2&&r.led2.n==n?"حدّث الرسمة في السقف":"حط في السقف"}</button>
  ${r.led2?`<button class="btn2" style="width:100%;margin-top:8px" data-l="x">⚙ تنفيذ الليد بروفايل (خطوة خطوة)</button><button class="btn2 rd" style="width:100%;margin-top:8px" data-l="rm">شيل الرسمة من السقف</button>`:""}<div style="height:90px"></div></div>`);
  const upd=()=>{const t=LS.tmp;t.W=Math.max(20,+$("lw").value||t.W);t.cx=+$("lx").value||0;t.cy=+$("ly").value||0;ledDPrev()};["lw","lx","ly"].forEach(i=>$(i).oninput=upd);ledDPrev()}
@@ -717,16 +749,15 @@ function ledX(){ledStop();const r=ledR();if(!r.led2){ledG();return}const n=r.led
  const V=LED.verify(r);LS.V=V;const M=V.M,bd=V.bd,pk=V.pk,drv=V.drv;
  const sec=(t,h)=>`<div class="sec">${t}</div>${h}`;
  let h=`<div class="top"><button class="ib" data-l="bk">‹</button><h1>تنفيذ الليد: ${n}. ${M.name}</h1><button class="ib" data-l="gal">🔁 غيّر الرسمة</button></div><div class="body">`;
- h+=sec("مراجعة الشكل",`<div id="lxd"></div>`);
- h+=`<div class="${bd.ok?"okb":"erb"}" style="margin-top:8px">${bd.ok?`الشكل داخل حدود السقف. أبعد نقطة: ${f1(bd.far)} سم من المركز. أقرب نقطة للحيطة: ${f1(bd.margin)} سم`:`الشكل طالع برّه حدود السقف عند ${bd.out.length} نقطة. غيّر العرض أو المركز`}</div>`;
- h+=`<div class="${V.ok?"okb":"erb"}" id="lxchk" style="margin-top:6px">${V.ok?`✔ الخطوات بتبني نفس الشكل المرسوم بالظبط (أقصى فرق ${(Math.max(V.A,V.dispErr)*10).toFixed(2)} مم، ${M.els.length} عنصر)`:`✖ في فرق بين الخطوات والرسمة — ما تنفذش، ابعتلنا`}</div>`;
+ h+=sec("خطوات التعليم على السقف (نقطة نقطة)",`<div id="lxd"></div>`);
+ h+=bd.ok?"":`<div class="erb" style="margin-top:8px">الشكل طالع برّه حدود السقف (${bd.out.length} نقطة)</div>`;
+ h+=`<div class="${V.ok?"okb":"erb"}" id="lxchk" style="margin-top:6px">${V.ok?`✔ ${V.mk.S.length} خطوة = نفس الرسمة`:`✖ في فرق بين الخطوات والرسمة`}</div>`;
  h+=sec("المقاسات والنتايج",`<div class="res"><div><b>${f1(V.total/100*100)/100}</b><span>إجمالي الطول (م)</span></div><div><b>${pk.bars.length}</b><span>أعواد بروفايل ${M.bar} سم</span></div><div><b>${pk.pieces}</b><span>قطعة قص</span></div><div><b>${drv.pick}</b><span>وات درايفر</span></div></div>
  <div class="two"><div><label class="lb">طول العود (سم)</label><input class="in" id="lbar" inputmode="decimal" value="${M.bar}"></div><div><label class="lb">وات للمتر</label><input class="in" id="lwpm" inputmode="decimal" value="${M.wpm}"></div></div>
- <div class="note">الدرايفر = الطول × ${M.wpm} وات × 1.25 احتياطي = ${f1(drv.watts)} وات، فاخترنا ${drv.pick} وات. سمك قطع المنشار ${M.kerf} سم محسوب. فاضل ${f1(pk.waste)} سم هالك.</div>`);
- h+=sec("جدول القص (أعواد "+M.bar+" سم)",`<div class="tbl">${pk.bars.map((b,i)=>`<div class="tr"><b>عود ${i+1}</b><span>${b.cuts.map(c=>`${f1(c.len)}${c.piece?" ("+c.piece+")":""} [عنصر ${c.e+1}]`).join(" + ")}</span><small>فاضل ${f1(b.free+M.kerf)}</small></div>`).join("")}</div>`);
+`);
+ h+=sec("جدول قص البروفايل (بعد التعليم)",`<div class="tbl">${pk.bars.map((b,i)=>`<div class="tr"><b>عود ${i+1}</b><span>${b.cuts.map(c=>`${f1(c.len)}${c.piece?" ("+c.piece+")":""} [عنصر ${c.e+1}]`).join(" + ")}</span><small>فاضل ${f1(b.free+M.kerf)}</small></div>`).join("")}</div>`);
  const vis=V.cls.list.filter(LED.stencilVisible),hid=V.cls.list.filter(c=>!LED.stencilVisible(c));
- h+=sec("الإستامبات (إستامبة بالمقاسات)",(vis.length?`<div class="gal">${vis.map(c=>`<div class="sc">${LED.stencilSVG(c,M,V.st)}<b>${LED.stencilTitle(c)}</b><small>${LED.stencilTxt(c)}</small></div>`).join("")}</div>`:"")+(V.cls.straight.length?`<div class="note">${V.cls.straight.length} خط مستقيم: بيتقص بالطول من الجدول ومفيش إستامبة لازمة (مسطرة + خيط).</div>`:"")+(hid.length?`<div class="note">${hid.map(c=>LED.stencilTitle(c)+" — أكبر من 120 سم: بيتعلّم بمقاسات الحيطة من الجدول").join("<br>")}</div>`:"")+`<div class="note">أقصى فرق بين الإستامبة وأي قطعة: ${(Math.max(V.sc.poly,V.sc.fan)*10).toFixed(1)} مم.</div>`);
- h+=sec("التنفيذ خطوة خطوة",`<div class="lstp">${LED.guide(V).map((t,i)=>`<div><i>${i+1}</i><span>${t}</span></div>`).join("")}</div>`);
+ h+=sec("الإستامبات",(vis.length?`<div class="gal">${vis.map(c=>`<div class="sc">${LED.stencilSVG(c,M,V.st)}<b>${LED.stencilTitle(c)}</b><small>${LED.stencilTxt(c)}</small></div>`).join("")}</div>`:""));
  h+=`<button class="btn2 y2" style="width:100%;margin-top:14px;padding:14px" data-g="exp">📄 اطبع ورقة الليد (PDF)</button><div style="height:90px"></div></div>`;
  scr(h);ledXU();
  $("lbar").onchange=()=>{r.led2.bar=Math.max(60,+$("lbar").value||200);save();ledX()};$("lwpm").onchange=()=>{r.led2.wpm=Math.max(1,+$("lwpm").value||10);save();ledX()}}
@@ -740,16 +771,19 @@ LED.guide=V=>{const M=V.M,r=M.room,bd=V.bd;const t=[];
  const st=V.cls.list.filter(LED.stencilVisible).length;t.push(st?`استعمل الإستامبات (${st}) للأشكال المتكررة وراجع المقاسات المكتوبة عليها.`:`مفيش إستامبة عملية للمقاس ده، اشتغل بالمقاسات من الحيطة.`);
  t.push(`ركّب البروفايل عنصر عنصر بنفس الترتيب، وراجع الأركان والتقاطعات مع الرسمة.`);
  t.push(`الدرايفر ${V.drv.pick} وات (${M.wpm} وات/م). وصّل واختبر الإضاءة قبل التقفيل.`);return t};
-function ledXU(){const V=LS.V,M=V.M,k=LS.k,n=M.els.length;const r=ledR();const cur=k>0?k-1:null;
- let h=LED.room(r,{M:M,k:k,hi:cur,nums:true});
- h+=`<div class="stepper"><button class="btn2" data-l="prev" ${k<=0?"disabled":""}>‹ السابق</button><div class="cnt">${k==0?"الرسمة فاضية — اضغط التالي":`الجاري: ${k} من ${n}`}</div><button class="btn2 y2" data-l="next" ${k>=n?"disabled":""}>التالي ›</button></div>
- <div class="two"><button class="btn2 y2" data-l="play">${LS.play?"⏸ وقّف":"▶ شغّل ترتيب الخطوط"}</button><button class="btn2" data-l="reset">↺ ابدأ من الأول</button></div>`;
- if(cur!=null){const e=M.els[cur],s=V.st[cur],d=V.dsp[cur];
-  h+=`<div class="card" style="margin-top:8px"><div class="rr"><b>العنصر ${k}: ${e.closed?"شكل مقفول":e.v.length==2?"خط مستقيم":"خط مكسّر"}</b><span class="chip" style="color:${LCP[e.c]}">${LCN[e.c]}</span></div>
-  <div class="tbl"><div class="tr hd"><b>نقطة</b><span>من الشمال | من فوق</span><small>أقرب حيطتين</small></div>${d.verts.map((p,i)=>`<div class="tr"><b>${i+1}</b><span>${f1(p.x)} | ${f1(p.y)}</span><small>${f1(Math.min(p.x,M.room.W-p.x))} من ${p.x<=M.room.W-p.x?"الشمال":"اليمين"} / ${f1(Math.min(p.y,M.room.L-p.y))} من ${p.y<=M.room.L-p.y?"فوق":"تحت"}</small></div>`).join("")}</div>
-  <div class="tbl" style="margin-top:6px"><div class="tr hd"><b>ضلع</b><span>الطول | الميل عن الأفقي</span><small>قطع الطرفين</small></div>${d.segs.map((g,i)=>`<div class="tr"><b>${i+1}→${(i+1)%d.verts.length+1}</b><span>${f1(g.len)} سم | ${f1(g.ang)}°</span><small>${f1(g.cut[0])}° / ${f1(g.cut[1])}°</small></div>`).join("")}</div></div>`}
- $("lxd").innerHTML=h}
-function ledNext(d){const n=LS.V.M.els.length;LS.k=Math.max(0,Math.min(n,LS.k+d));ledXU()}
+function ledXU(){const V=LS.V,M=V.M,k=LS.k,MK=V.mk,S=MK.S,n=S.length;const r=ledR();const cur=k>0?S[k-1]:null;
+ let h=LED.room(r,{M:M,k:k,mk:MK});
+ h+=`<div class="stepper"><button class="btn2" data-l="prev" ${k<=0?"disabled":""}>‹ السابق</button><div class="cnt">${k==0?"ابدأ — اضغط التالي":`خطوة ${k} من ${n}`}</div><button class="btn2 y2" data-l="next" ${k>=n?"disabled":""}>التالي ›</button></div>
+ <input type="range" id="lsl" min="0" max="${n}" value="${k}" style="width:100%;margin-top:6px">
+ <div class="two"><button class="btn2 y2" data-l="play">${LS.play?"⏸ وقّف":"▶ شغّل الخطوات"}</button><button class="btn2" data-l="reset">↺ ابدأ من الأول</button></div>`;
+ if(cur){const w=cur.w;const wl=`${f1(w.x)} من ${w.xs} | ${f1(w.y)} من ${w.ys}`;let rows="";
+  if(cur.kind=="dot")rows=`<div class="tr"><b>⚫ تثبيت</b><span>${wl}</span></div>`;
+  else{if(cur.kind=="pt"||cur.isNew)rows+=`<div class="tr"><b>نقطة ${cur.pid+1}</b><span>${wl}</span></div>`;
+   if(cur.kind=="ln"){const sg=cur.close?cur.n-1:cur.j-1;const ct=V.st[cur.e].cuts[sg];rows+=`<div class="tr"><b>${cur.from+1} ← ${cur.pid+1}</b><span>${f1(cur.len)} سم | ${f1(cur.ang)}°</span><small>قص ${f1(ct[0])}° / ${f1(ct[1])}°</small></div>`}}
+  let st="";if(cur.e>=0){const c=V.cls.list.find(c=>c.idx&&c.idx.includes(cur.e)&&LED.stencilVisible(c));st=c?`<div class="sc" style="margin-top:8px">${LED.stencilSVG(c,M,V.st)}<b>${LED.stencilTitle(c)}</b></div>`:`<div class="tr" style="margin-top:6px"><b>إستامبة</b><span>مفيش — مسطرة وخيط</span></div>`}
+  h+=`<div class="tbl" style="margin-top:8px">${rows}</div>${st}`}
+ $("lxd").innerHTML=h;const sl=$("lsl");if(sl)sl.oninput=()=>{LS.k=+sl.value;ledStop();ledXU()}}
+function ledNext(d){const n=LS.V.mk.S.length;LS.k=Math.max(0,Math.min(n,LS.k+d));ledXU()}
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-l],button[data-g=ledg],button[data-g=ledx]");if(!b)return;const g=b.dataset.l||b.dataset.g;const j=cur>=0?S.jobs[cur]:null;
  if(b.dataset.g=="ledg"||b.dataset.g=="ledx"){j.cur=+b.dataset.i;LS.roomIdx=+b.dataset.i;LS.tmp=null;LS.tab="all";(b.dataset.g=="ledg"?ledG:ledX)();return}
  if(g=="bk"){ledStop();if(j&&j.ledOnly)go("ledhome");else go("file")}
@@ -763,7 +797,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button[data-l],b
  else if(g=="next"){ledNext(1)}
  else if(g=="prev"){ledNext(-1)}
  else if(g=="reset"){ledStop();LS.k=0;ledXU()}
- else if(g=="play"){if(LS.play){ledStop();ledXU();return}if(LS.k>=LS.V.M.els.length)LS.k=0;LS.play=setInterval(()=>{if(LS.k>=LS.V.M.els.length){ledStop();ledXU();return}ledNext(1)},LS.V.M.els.length>20?250:900);ledNext(1)}
+ else if(g=="play"){if(LS.play){ledStop();ledXU();return}if(LS.k>=LS.V.mk.S.length)LS.k=0;LS.play=setInterval(()=>{if(LS.k>=LS.V.mk.S.length){ledStop();ledXU();return}ledNext(1)},LS.V.mk.S.length>40?350:1200);ledNext(1)}
 });
 // ---------- LED sheets ----------
 function sheetLed(r){const out=[];setTH(THA);const V=LED.verify(r),M=V.M,j=JOB(),PW=2100,PH=2970,Mg=90,acc="#ffc324",ink="#0f172a",sub="#64748b";
