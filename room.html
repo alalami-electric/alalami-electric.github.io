@@ -825,9 +825,13 @@ function sheetLed(r){const out=[];setTH(THA);const V=LED.verify(r),M=V.M,j=JOB()
  s+=txt("المقاسات من وش الحيطة قبل اللياسة — راجع الأبعاد على الطبيعة قبل التنفيذ",PW/2,PH-240,28,{c:sub,dir:1});
  s+=sheetFoot(PW,PH,true)+"</svg>";out.push({svg:s,w:PW,h:PH});
  // pages: element table
- const rows=[];V.dsp.forEach((d,i)=>{const e=M.els[i];rows.push([i+1,LCN[e.c]+(e.closed?" مقفول":""),d.verts.map(p=>`(${f1(p.x)}، ${f1(p.y)})`).join(" ← "),d.segs.map(g=>f1(g.len)).join(" ، "),d.segs.map(g=>f1(g.ang)+"°").join(" ، ")])});
- const per=36;for(let p0=0;p0<rows.length;p0+=per){const F2=mk("جدول التنفيذ — "+M.name,"النقط بالسم: من "+XN(M.n)+"، من "+YN(M.n)+(rows.length>per?`  (صفحة ${p0/per+1})`:""));let t=F2.s;let y=F2.top+40;
-  const cw=[.07,.12,.43,.2,.18];const bw=PW-2*Mg;const hdr=["عنصر","نوع","النقط (من "+XN(M.n)+"، من "+YN(M.n)+")","الأطوال سم","الميل"];
+ const rows=[];V.mk.S.forEach((c,k)=>{const w=c.w,wl=`${f1(w.x)} من ${w.xs} | ${f1(w.y)} من ${w.ys}`;
+  if(c.kind=="dot")rows.push([k+1,"تثبيت",wl,"",""]);
+  else{if(c.kind=="pt")rows.push([k+1,"نقطة "+(c.pid+1),wl,"",""]);
+   else{let ct="";if(c.kind=="ln"){const sg=c.close?c.n-1:c.j-1;const q=V.st[c.e].cuts[sg];ct=`قص ${f1(q[0])}° / ${f1(q[1])}°`}
+    rows.push([k+1,(c.isNew?"نقطة "+(c.pid+1)+" و ":"")+"خط "+(c.from+1)+" ← "+(c.pid+1),c.isNew?wl:"",f1(c.len),f1(c.ang)+"° "+ct])}}});
+ const per=36;for(let p0=0;p0<rows.length;p0+=per){const F2=mk("خطوات التنفيذ","نقطة نقطة، بالسم"+(rows.length>per?`  (صفحة ${p0/per+1})`:""));let t=F2.s;let y=F2.top+40;
+  const cw=[.07,.27,.30,.14,.22];const bw=PW-2*Mg;const hdr=["خطوة","نقطة / خط","القياس من الحيطة","الطول سم","الميل والقص"];
   t+=`<rect x="${Mg}" y="${y-26}" width="${bw}" height="52" rx="12" fill="#07112b"/>`;let ac=0;hdr.forEach((hh,k)=>{t+=txt(hh,PW-Mg-(ac+cw[k]/2)*bw,y,26,{c:acc,w:700,dir:1});ac+=cw[k]});
   rows.slice(p0,p0+per).forEach((q,ri)=>{y+=62;if(ri%2==0)t+=`<rect x="${Mg}" y="${y-30}" width="${bw}" height="60" rx="8" fill="#f1f5f9"/>`;let a2=0;q.forEach((v,k)=>{const fz=k==2?(String(v).length>70?17:String(v).length>46?21:24):24;t+=txt(esc(v),PW-Mg-(a2+cw[k]/2)*bw,y,Math.min(fz,k==3||k==4?(String(v).length>34?18:24):fz),{c:ink,w:k==0?800:500,dir:k==2||k==1?1:0});a2+=cw[k]})});
   t+=sheetFoot(PW,PH,true)+"</svg>";out.push({svg:t,w:PW,h:PH})}
