@@ -508,15 +508,16 @@ function d3Done(){const b=$("d3b"),i=$("d3s");if(!b||!i)return;b.textContent=i.v
 function d3B(){if(document.activeElement!==$("d3s"))d3Done()}
 function d3Edit(){const b=$("d3b"),i=$("d3s");b.style.display="none";i.style.display="";i.focus();i.select()}
 function dLast(a){if(!a)return"";for(let i=a.length-1;i>=0;i--){if(a[i]!==""&&a[i]!==undefined&&a[i]!==null)return a[i]}return""}
-function dPush(){if(dCur)D3M[dCur]={w:D3.w,e:D3.e,w0:$("dw0").value,e0:$("de0").value,k:60}}
-function dPrevOpen(){let m=n($("dm").value),y=n($("dy").value);m--;if(m<1){m=12;y--}
-let o=D3M[y+"-"+m],w=o?dLast(o.w):"",e=o?dLast(o.e):"";
-if(w===""||e===""){const a=A();Object.keys(a).forEach(k=>{const d=a[k].s&&a[k].s.d3;if(d&&n(d.m)===m&&n(d.y)===y){if(w==="")w=dLast(d.w);if(e==="")e=dLast(d.e)}})}
+function dPush(){if(dCur)D3M[dCur]={w:D3.w,e:D3.e,w0:$("dw0").value,e0:$("de0").value,mw:$("dw0").dataset.man==="1",me:$("de0").dataset.man==="1",k:60}}
+function dPrevOpen(){let m=n($("dm").value),y=n($("dy").value),w="",e="";const a=A();for(let k=0;k<36&&(w===""||e==="");k++){m--;if(m<1){m=12;y--}const o=D3M[y+"-"+m];if(o){if(w==="")w=dLast(o.w);if(e==="")e=dLast(o.e)}Object.keys(a).forEach(q=>{const d=a[q].s&&a[q].s.d3;if(d&&n(d.m)===m&&n(d.y)===y){if(w==="")w=dLast(d.w);if(e==="")e=dLast(d.e)}})}
 return{w,e}}
 function dPull(){dPush();const key=n($("dy").value)+"-"+n($("dm").value),o=D3M[key];dCur=key;
-if(o){D3={w:o.w||[],e:o.e||[]};$("dw0").value=o.w0||"";$("de0").value=o.e0||""}else{D3={w:[],e:[]};$("dw0").value="";$("de0").value=""}
-if($("dw0").value===""||$("de0").value===""){const p=dPrevOpen();if($("dw0").value===""&&p.w!=="")$("dw0").value=p.w;if($("de0").value===""&&p.e!=="")$("de0").value=p.e}
+const pv=dPrevOpen();let mw=false,me=false;
+if(o){D3={w:o.w||[],e:o.e||[]};$("dw0").value=o.w0||"";$("de0").value=o.e0||"";mw=o.mw===undefined?(($("dw0").value!=="")&&pv.w===""):!!o.mw;me=o.me===undefined?(($("de0").value!=="")&&pv.e===""):!!o.me}else{D3={w:[],e:[]};$("dw0").value="";$("de0").value=""}
+if(!mw||$("dw0").value==="")$("dw0").value=pv.w;if(!me||$("de0").value==="")$("de0").value=pv.e;
+$("dw0").dataset.man=(mw&&$("dw0").value!=="")?"1":"";$("de0").dataset.man=(me&&$("de0").value!=="")?"1":"";
 drawD()}
+["dw0","de0"].forEach(i=>{$(i).addEventListener("input",ev=>{if(ev.isTrusted)$(i).dataset.man=$(i).value===""?"":"1"});$(i).addEventListener("change",()=>{if($(i).value===""){$(i).dataset.man="";dPull()}})});
 ["dm","dy"].forEach(i=>$(i).addEventListener("change",dPull));
 ["dw0","de0"].forEach(i=>{$(i).addEventListener("input",()=>rCalc());$(i).addEventListener("change",()=>rCalc())});
 const _snap=snap,_apply=apply,_sum=sum;
