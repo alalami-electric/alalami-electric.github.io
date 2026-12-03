@@ -95,6 +95,23 @@ input,select{font:inherit}
 .opt .th{width:110px;height:110px;background:#fff;border-radius:10px;flex:none;overflow:hidden}
 .vw{flex:none;display:flex;gap:0;margin-left:8px;border-radius:16px;overflow:hidden;border:1px solid #2a4390}
 .vw button{padding:6px 11px;background:#0a1634;font-size:13px}.vw button.on{background:#ffc324;color:#07112b;font-weight:700}
+
+.tabs2{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;background:#0a1634;scrollbar-width:none}
+.tabs2::-webkit-scrollbar{display:none}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gc,.sc{background:#0b1a44d9;border:1px solid #2a4390;border-radius:14px;padding:8px;text-align:center;display:block}
+.gc.on{outline:3px solid #ffc324}
+.gc svg{width:100%;aspect-ratio:3/4;background:#f4f1ea;border-radius:10px;display:block}
+.gc b,.sc b{display:block;font-size:13px;margin-top:6px;color:#ffc324}
+.gc small,.sc small{display:block;font-size:11px;color:#b6c3ef;margin-top:2px;line-height:1.5}
+.sc svg{width:100%;border-radius:10px;background:#fff;display:block}
+.okb{background:#064e3bcc;border:1px solid #10b981;color:#d1fae5;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.6}
+.erb{background:#7f1d1dcc;border:1px solid #f87171;color:#fee2e2;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.6}
+.stepper{display:flex;gap:8px;align-items:center;margin-top:8px}.stepper .btn2{flex:none;min-width:92px}.stepper .cnt{flex:1;text-align:center;font-size:14px;color:#ffc324;font-weight:700}
+.stepper .btn2[disabled]{opacity:.35}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:8px}.res>div{background:#0b1a44d9;border:1px solid #2a4390;border-radius:12px;padding:10px;text-align:center}.res b{display:block;font-size:22px;color:#ffc324}.res span{font-size:12px;color:#b6c3ef}
+.tbl{background:#0b1a44d9;border-radius:12px;overflow:hidden;margin-top:6px}.tbl .tr{display:flex;gap:8px;align-items:center;padding:7px 10px;border-bottom:1px solid #1d3270;font-size:13px}.tbl .tr b{flex:none;min-width:46px;color:#ffc324}.tbl .tr span{flex:1}.tbl .tr small{flex:none;font-size:11px;color:#9fb0e6;max-width:42%}.tbl .hd{background:#16295f;font-size:12px}
+.lstp{display:block!important}.lstp>div{display:flex;width:auto;gap:10px;background:#0b1a44d9;border-radius:12px;padding:10px;margin-top:6px;font-size:13px;line-height:1.7}.lstp i{flex:none;width:26px;height:26px;border-radius:50%;background:#ffc324;color:#07112b;font-style:normal;font-weight:800;text-align:center;line-height:26px}
 </style></head><body>
 <div id="top"><button class="ib" data-g="tolist">‹ الملف</button><h1 id="ttl">مصمم النقاط والمفاتيح</h1><button class="ib" id="bUndo" disabled>↶ تراجع</button><button class="ib y" id="bExp">📄 الورق</button></div>
 <div id="tabs"></div>
@@ -207,6 +224,7 @@ function planSVG(r,o){o=o||{};const only=o.mode=="wall"?"w":(o.mode=="ceil"?null
  s+=`<rect x="0" y="0" width="${W}" height="${L}" fill="${o.edit?"#fbfdff":TH.floor}"/>`;if(!o.edit&&TH.tile){let g="";for(let x=50;x<W;x+=50)g+=`M${x} 0V${L}`;for(let y=50;y<L;y+=50)g+=`M0 ${y}H${W}`;s+=`<path d="${g}" stroke="${TH.grid}" stroke-width="${u*.05}"/>`}
  if(o.edit){let g="";for(let x=50;x<W;x+=50)g+=`M${x} 0V${L}`;for(let y=50;y<L;y+=50)g+=`M0 ${y}H${W}`;s+=`<path d="${g}" stroke="#dbe4f3" stroke-width="${u*.05}"/>`}
  if(r.led.on&&only!="w"){const f=r.led.off;s+=`<rect x="${f}" y="${f}" width="${W-2*f}" height="${L-2*f}" fill="none" stroke="#f59e0b" stroke-width="${u*.34}" opacity=".35"/><rect x="${f}" y="${f}" width="${W-2*f}" height="${L-2*f}" fill="none" stroke="${TH.led}" stroke-width="${u*.1}" stroke-dasharray="${u*.5} ${u*.3}"/>`+txt("ليد هيدن محيط",W/2,f+u*1.1,u*.62,{c:TH.lamp,w:700})}
+ if(r.led2&&only!="w")s+=LED.draw(r,u);
  s+=`<path fill-rule="evenodd" fill="${TH.wall}" d="M${-t} ${-t}H${W+t}V${L+t}H${-t}Z M0 0V${L}H${W}V0Z"/>`;
  r.items.filter(i=>TY[i.t].big&&(i.t=="door"||i.t=="win")).forEach(i=>{s+=`<g transform="${wxf(r,i)}">${doorWin(r,i,u)}</g>`});
  // links
@@ -411,7 +429,7 @@ function sheetDoc(r,kind){setTH(THA);const C=kind=="c";const PW=2100,PH=2970,M=9
  // rows
  let rowsT=[],cols;
  if(C){const pts=ceilItems(r).filter(i=>i.t!="jbox").sort((a,b)=>a.y-b.y||a.x-b.x);const jb=ceilItems(r).filter(i=>i.t=="jbox").sort((a,b)=>a.y-b.y||a.x-b.x);const sws=r.items.filter(i=>isSw(i.t));
-  pts.forEach((i,k)=>rowsT.push([k+1,TY[i.t].n,Math.round(i.x),Math.round(i.y)]));jb.forEach((i,k)=>rowsT.push(["ع"+(k+1),TY[i.t].n,Math.round(i.x),Math.round(i.y)]));sws.forEach((i,k)=>{const[x,y]=wpt(r,i);rowsT.push(["م"+(k+1),"نزلة "+TY[i.t].n,Math.round(x),Math.round(y)])});
+  pts.forEach((i,k)=>rowsT.push([k+1,TY[i.t].n,Math.round(i.x),Math.round(i.y)]));jb.forEach((i,k)=>rowsT.push(["ع"+(k+1),TY[i.t].n,Math.round(i.x),Math.round(i.y)]));if(r.led2)rowsT.push(["LED","مركز رسمة ليد "+r.led2.n,Math.round(r.led2.cx),Math.round(r.led2.cy)]);sws.forEach((i,k)=>{const[x,y]=wpt(r,i);rowsT.push(["م"+(k+1),"نزلة "+TY[i.t].n,Math.round(x),Math.round(y)])});
   cols=[["رقم",.14,"#c2410c"],["النقطة",.36,ink],["من الشمال",.25,ink],["من فوق",.25,ink]]}
  else{const ws=wallItems(r);ws.forEach((i,k)=>rowsT.push([k+1,TY[i.t].n,WNAME[i.wall]+" — "+Math.round(i.p)+" سم",(i.h?i.h+" سم":"—")]));
   cols=[["رقم",.12,"#c2410c"],["النوع",.28,ink],["الحيطة / المكان",.40,ink],["الارتفاع",.20,ink]]}
@@ -442,7 +460,7 @@ function sheetPhoto(r){setTH(THA);const ph=S.photos[r.photoId];const PW=2100,PH=
  s+=sheetFoot(PW,PH,true)+"</svg>";setTH(THL);return{svg:s,w:PW,h:PH}}
 function docsFor(j){const d=j.type=="ceil"?["c"]:j.type=="found"?["c","w"]:["w"];return d}
 async function buildDocs(j){const out=[];for(const r of j.rooms){const list=docsFor(j).slice();if(j.cd)list.push("d");if(j.type=="found"&&r.photoId&&S.photos[r.photoId])list.push("p");
-  const saveCur=j.cur;for(const k of list){let sh;if(k=="c"||k=="w"){if(k=="c"&&!ceilItems(r).length&&!r.items.some(i=>isSw(i.t)))continue;if(k=="w"&&!wallItems(r).length)continue;sh=sheetDoc(r,k)}else if(k=="d")sh=sheetPro(r,"A");else sh=sheetPhoto(r);
+  const saveCur=j.cur;if(r.led2&&j.type!="finish")list.push("l");for(const k of list){let sh;if(k=="l"){for(const q of sheetLed(r)){const c=await toCanvas(q);out.push({room:r,kind:"l",c:c,w:c.width,h:c.height})}continue}if(k=="c"||k=="w"){if(k=="c"&&!ceilItems(r).length&&!r.items.some(i=>isSw(i.t)))continue;if(k=="w"&&!wallItems(r).length)continue;sh=sheetDoc(r,k)}else if(k=="d")sh=sheetPro(r,"A");else sh=sheetPhoto(r);
    const c=await toCanvas(sh);out.push({room:r,kind:k,c:c,w:c.width,h:c.height})}}
  return out}
 
@@ -462,7 +480,7 @@ function renderFile(){const j=JOB();const docs=docsFor(j).map(k=>k=="c"?"ورق�
  <div class="sec">نوع الشغل</div><div class="wts">${["ceil","found","finish"].map(t=>`<button class="wt ${j.type==t?"on":""}" data-g="wt" data-i="${t}"><b>${t=="ceil"?"🏗":t=="found"?"⚡":"🔆"}</b>${WT[t]}</button>`).join("")}</div>
  <div class="note">الورق اللي هيطلع: ${docs.join(" + ")}</div>
  <label class="chk"><input type="checkbox" id="fcd" ${j.cd?"checked":""}> ضيف رسمة العميل (شكل شيك بإسمك ولوجو العالمي)</label>
- <div class="sec">الغرف</div>${j.rooms.map((r,i)=>`<div class="card"><div class="rr"><b>${esc(r.name)}</b><span class="chip">${(r.W/100).toFixed(1)} × ${(r.L/100).toFixed(1)} م</span><span class="chip">${r.items.length} عنصر</span></div><div class="rb"><button class="btn2 y2" data-g="redit" data-i="${i}">✏ افتح الرسم</button>${j.type!="finish"?`<button class="btn2" data-g="rcount" data-i="${i}">🔢 عدد نقاط</button>`:""}${j.type=="found"?`<button class="btn2" data-g="rcam" data-i="${i}">📷 صوّر الموقع${r.photoId?" ✔":""}</button>`:""}${j.rooms.length>1?`<button class="btn2 rd" data-g="rdel" data-i="${i}">🗑</button>`:""}</div></div>`).join("")}
+ <div class="sec">الغرف</div>${j.rooms.map((r,i)=>`<div class="card"><div class="rr"><b>${esc(r.name)}</b><span class="chip">${(r.W/100).toFixed(1)} × ${(r.L/100).toFixed(1)} م</span><span class="chip">${r.items.length} عنصر</span></div><div class="rb"><button class="btn2 y2" data-g="redit" data-i="${i}">✏ افتح الرسم</button>${j.type!="finish"?`<button class="btn2" data-g="ledg" data-i="${i}">💡 رسمة ليد للسقف${r.led2?" ✔":""}</button><button class="btn2" data-g="ledx" data-i="${i}">⚙ تنفيذ الليد بروفايل</button>`:""}${j.type!="finish"?`<button class="btn2" data-g="rcount" data-i="${i}">🔢 عدد نقاط</button>`:""}${j.type=="found"?`<button class="btn2" data-g="rcam" data-i="${i}">📷 صوّر الموقع${r.photoId?" ✔":""}</button>`:""}${j.rooms.length>1?`<button class="btn2 rd" data-g="rdel" data-i="${i}">🗑</button>`:""}</div></div>`).join("")}
  <button class="btn2" style="width:100%;margin-top:6px" data-g="radd">＋ غرفة جديدة</button>
  <button class="btn2 rd" style="width:100%;margin:26px 0 90px" data-g="jdel">حذف ملف العميل</button></div>
  <input type="file" id="cam" accept="image/*" capture="environment" hidden><input type="file" id="gal" accept="image/*" hidden>`);
@@ -536,11 +554,254 @@ document.addEventListener("click",e=>{const b=e.target.closest("button[data-g]")
  else if(g=="sok"){SG.n=Math.max(1,+$("sn").value||1);SG.W=Math.max(100,+$("sw").value||SG.W);SG.L=Math.max(100,+$("sl").value||SG.L);applySuggest()}
 });
 
+const LEDG=JSON.parse('[{"n":1,"t":"\\u0645\\u0633\\u062a\\u0637\\u064a\\u0644\\u0627\\u062a \\u0645\\u062a\\u062f\\u0627\\u062e\\u0644\\u0629","c":"f","mono":1,"el":[["w",1,[-0.1657,-0.1929,0.2667,-0.1929,0.2667,0.2929,-0.1714,0.2929]],["w",1,[-0.3752,-0.4,-0.0381,-0.4,-0.0381,-0.0929,-0.381,-0.0929]],["w",1,[0.1771,0.1786,0.4571,0.1786,0.4571,0.4286,0.1714,0.4286]]]},{"n":2,"t":"\\u0645\\u062b\\u0644\\u062b\\u064a\\u0646 \\u0645\\u062a\\u062f\\u0627\\u062e\\u0644\\u064a\\u0646","c":"s","mono":1,"el":[["w",1,[-0.1361,-0.2304,-0.3429,0.1643,0.0762,0.1643]],["w",1,[0.1306,-0.2304,-0.0762,0.1643,0.3429,0.1643]]]},{"n":3,"t":"\\u0645\\u0639\\u064a\\u0646\\u0627\\u062a \\u0645\\u062a\\u062f\\u0627\\u062e\\u0644\\u0629","c":"s","mono":1,"el":[["w",1,[0.0068,-0.3306,0.4477,0.0,0.0,0.3357,-0.4477,0.0]],["w",1,[0.0068,-0.2306,0.3143,0.0,0.0,0.2357,-0.3143,0.0]],["w",1,[0.0068,-0.1306,0.181,0.0,0.0,0.1357,-0.181,0.0]]]},{"n":4,"t":"\\u0634\\u064a\\u0641\\u0631\\u0648\\u0646","c":"l","mono":1,"el":[["w",0,[-0.4443,0.0371,-0.0,0.225,0.4443,0.0371]],["w",0,[-0.4443,-0.2486,-0.0,-0.0607,0.4443,-0.2486]],["w",0,[-0.4443,-0.1057,-0.0,0.0821,0.4443,-0.1057]]]},{"n":5,"t":"\\u0633\\u062f\\u0627\\u0633\\u064a \\u0628\\u0645\\u062b\\u0644\\u062b","c":"s","mono":1,"el":[["w",1,[0.0066,-0.2971,0.3464,-0.15,0.3464,0.15,0.0,0.3,-0.3464,0.15,-0.3464,-0.15]],["w",1,[-0.0038,0.1736,-0.2062,-0.0893,0.2062,-0.0893]]]},{"n":6,"t":"\\u0645\\u0631\\u0628\\u0639 \\u0628\\u0634\\u0639\\u0627\\u0639\\u0627\\u062a","c":"r","mono":1,"el":[["w",0,[-0.347,-0.2602,-0.0303,-0.0227,-0.3448,0.0]],["w",0,[0.347,-0.2602,0.0303,-0.0227,0.3448,0.0]],["w",0,[0.0303,0.0227,0.347,0.2602]],["w",0,[-0.0303,0.0227,-0.347,0.2602]],["w",0,[-0.3467,-0.2643,0.3467,-0.2643]],["w",0,[0.3524,-0.26,0.3524,0.26]],["w",0,[0.3467,0.2643,-0.3467,0.2643]],["w",0,[-0.3524,0.26,-0.3524,-0.26]],["w",0,[0.0,-0.0321,0.0,-0.2586]],["w",0,[0.0,0.0321,0.0,0.2586]]]},{"n":7,"t":"\\u0625\\u0637\\u0627\\u0631 \\u0645\\u0632\\u062f\\u0648\\u062c","c":"f","mono":0,"el":[["c",1,[-0.4314,-0.45,0.4333,-0.45,0.4333,0.45,-0.4333,0.45]],["c",1,[-0.3267,-0.3714,0.3286,-0.3714,0.3286,0.3714,-0.3286,0.3714]]]},{"n":8,"t":"\\u0635\\u0644\\u064a\\u0628","c":"l","mono":0,"el":[["c",0,[-0.4333,-0.0,0.4333,-0.0]],["c",0,[0.0,-0.45,0.0,0.45]]]},{"n":9,"t":"\\u062d\\u0631\\u0641 L","c":"l","mono":0,"el":[["w",0,[-0.381,-0.3893,0.3762,-0.3893,0.3762,0.1071]]]},{"n":10,"t":"\\u062d\\u0631\\u0641 U","c":"l","mono":0,"el":[["c",0,[-0.4333,-0.45,0.4333,-0.45,0.4333,0.45,-0.4333,0.45]]]},{"n":11,"t":"\\u0634\\u0631\\u064a\\u0637\\u064a\\u0646 \\u0645\\u062a\\u0648\\u0627\\u0632\\u064a\\u064a\\u0646","c":"l","mono":0,"el":[["c",0,[-0.2667,-0.4214,-0.2667,0.4214]],["c",0,[0.2667,-0.4214,0.2667,0.4214]],["c",0,[-0.2667,-0.0,0.2667,-0.0]]]},{"n":12,"t":"\\u0632\\u062c\\u0632\\u0627\\u062c \\u0645\\u0633\\u062a\\u0642\\u064a\\u0645","c":"l","mono":0,"el":[["w",0,[-0.381,0.3286,-0.1333,0.3286,-0.1333,0.0857,0.1333,0.0857,0.1333,-0.1571,0.381,-0.1571]]]},{"n":13,"t":"\\u0625\\u0637\\u0627\\u0631 \\u062f\\u0627\\u0641\\u0626 \\u0648\\u0625\\u0637\\u0627\\u0631 \\u0628\\u0627\\u0631\\u062f","c":"f","mono":0,"el":[["w",1,[-0.4314,-0.45,0.4333,-0.45,0.4333,0.45,-0.4333,0.45]],["c",1,[-0.3171,-0.3643,0.319,-0.3643,0.319,0.3643,-0.319,0.3643]],["c",1,[0.0,-0.1214,0.1619,0.0,0.0,0.1214,-0.1619,0.0]],["c",1,[0.0,-0.0679,0.0905,0.0,0.0,0.0679,-0.0905,0.0]]]},{"n":14,"t":"\\u0625\\u0637\\u0627\\u0631 \\u0645\\u0641\\u062a\\u0648\\u062d \\u0648\\u0645\\u0631\\u0643\\u0632 \\u0645\\u0639\\u064a\\u0646\\u0627\\u062a","c":"f","mono":0,"el":[["w",1,[-0.4314,-0.45,0.4333,-0.45,0.4333,0.45,-0.4333,0.45]],["c",0,[-0.0714,-0.3571,-0.3095,-0.3571,-0.3095,-0.0536]],["c",0,[0.0714,-0.3571,0.3095,-0.3571,0.3095,-0.0536]],["c",0,[0.3095,0.0536,0.3095,0.3571,0.0714,0.3571]],["c",0,[-0.0714,0.3571,-0.3095,0.3571,-0.3095,0.0536]],["w",1,[0.0001,-0.1679,0.1477,-0.0571,0.0001,0.0536,-0.1477,-0.0571]],["w",1,[0.0,-0.0643,0.1476,0.0464,0.0,0.1571,-0.1476,0.0464]]]},{"n":15,"t":"\\u0634\\u0639\\u0627\\u0639 \\u0641\\u064a \\u0627\\u0644\\u0646\\u0635","c":"r","mono":0,"el":[["w",1,[-0.4314,-0.45,0.4333,-0.45,0.4333,0.45,-0.4333,0.45]],["c",1,[-0.3076,-0.3571,0.3095,-0.3571,0.3095,0.3571,-0.3095,0.3571]],["w",0,[0.0,-0.0,0.1739,0.17]],["w",0,[0.0,-0.0,-0.1739,0.17]],["w",0,[0.0,-0.0,-0.1739,-0.17]],["w",0,[0.0,-0.0,0.1739,-0.17]],["w",0,[0.0,-0.0,0.2267,0.1304]],["w",0,[0.0,-0.0,-0.2267,0.1304]],["w",0,[0.0,-0.0,-0.2267,-0.1304]],["w",0,[0.0,-0.0,0.2267,-0.1304]],["w",0,[0.0,-0.0,0.264,0.082]],["w",0,[0.0,-0.0,-0.264,0.082]],["w",0,[0.0,-0.0,-0.264,-0.082]],["w",0,[0.0,-0.0,0.264,-0.082]],["w",0,[0.0,-0.0,0.1093,0.198]],["w",0,[0.0,-0.0,-0.1093,0.198]],["w",0,[0.0,-0.0,-0.1093,-0.198]],["w",0,[0.0,-0.0,0.1093,-0.198]],["c",0,[0.0,-0.0,0.1562,0.1171]],["c",0,[0.0,-0.0,-0.1562,0.1171]],["c",0,[0.0,-0.0,-0.1562,-0.1171]],["c",0,[0.0,-0.0,0.1562,-0.1171]],["c",0,[0.0,-0.0,0.1913,0.0829]],["c",0,[0.0,-0.0,-0.1913,0.0829]],["c",0,[0.0,-0.0,-0.1913,-0.0829]],["c",0,[0.0,-0.0,0.1913,-0.0829]],["c",0,[0.0,-0.0,0.1105,0.1435]],["c",0,[0.0,-0.0,-0.1105,0.1435]],["c",0,[0.0,-0.0,-0.1105,-0.1435]],["c",0,[0.0,-0.0,0.1105,-0.1435]],["c",0,[0.0,-0.0,0.2134,0.0429]],["c",0,[0.0,-0.0,-0.2134,0.0429]],["c",0,[0.0,-0.0,-0.2134,-0.0429]],["c",0,[0.0,-0.0,0.2134,-0.0429]],["c",0,[0.0,-0.0,0.0571,0.1601]],["c",0,[0.0,-0.0,-0.0571,0.1601]],["c",0,[0.0,-0.0,-0.0571,-0.1601]],["c",0,[0.0,-0.0,0.0571,-0.1601]],["w",0,[0.0,-0.0,0.2832,0.028]],["w",0,[0.0,-0.0,-0.2832,0.028]],["w",0,[0.0,-0.0,-0.2832,-0.028]],["w",0,[0.0,-0.0,0.2832,-0.028]],["w",0,[0.0,-0.0,0.0373,0.2124]],["w",0,[0.0,-0.0,-0.0373,0.2124]],["w",0,[0.0,-0.0,-0.0373,-0.2124]],["w",0,[0.0,-0.0,0.0373,-0.2124]],["c",0,[0.0,-0.0,0.221,-0.0]],["c",0,[0.0,-0.0,0.0,0.1657]],["c",0,[0.0,-0.0,-0.221,-0.0]],["c",0,[0.0,-0.0,0.0,-0.1657]]]},{"n":16,"t":"\\u0635\\u0644\\u064a\\u0628 \\u0645\\u0645\\u062a\\u062f","c":"f","mono":0,"el":[["w",0,[-0.4714,-0.3,0.4714,0.3]],["w",0,[-0.4714,0.3,0.4714,-0.3]],["w",1,[-0.3314,-0.3143,0.3333,-0.3143,0.3333,0.3143,-0.3333,0.3143]],["c",1,[-0.1695,-0.1929,0.1714,-0.1929,0.1714,0.1929,-0.1714,0.1929]]]},{"n":17,"t":"\\u0634\\u0639\\u0627\\u0639 \\u0645\\u062e\\u062a\\u0644\\u0637","c":"r","mono":0,"el":[["w",1,[-0.4314,-0.45,0.4333,-0.45,0.4333,0.45,-0.4333,0.45]],["c",0,[-0.0786,-0.3536,-0.3048,-0.3536,-0.3048,-0.0589]],["c",0,[0.0786,-0.3536,0.3048,-0.3536,0.3048,-0.0589]],["c",0,[0.3048,0.0589,0.3048,0.3536,0.0786,0.3536]],["c",0,[-0.0786,0.3536,-0.3048,0.3536,-0.3048,0.0589]],["w",0,[0.0,-0.0,0.1805,0.1354]],["w",0,[0.0,-0.0,-0.1805,0.1354]],["w",0,[0.0,-0.0,-0.1805,-0.1354]],["w",0,[0.0,-0.0,0.1805,-0.1354]],["w",0,[0.0,-0.0,0.1159,0.1706]],["w",0,[0.0,-0.0,-0.1159,0.1706]],["w",0,[0.0,-0.0,-0.1159,-0.1706]],["w",0,[0.0,-0.0,0.1159,-0.1706]],["w",0,[0.0,-0.0,0.2274,0.0869]],["w",0,[0.0,-0.0,-0.2274,0.0869]],["w",0,[0.0,-0.0,-0.2274,-0.0869]],["w",0,[0.0,-0.0,0.2274,-0.0869]],["c",0,[0.0,-0.0,0.1579,0.0861]],["c",0,[0.0,-0.0,-0.1579,0.0861]],["c",0,[0.0,-0.0,-0.1579,-0.0861]],["c",0,[0.0,-0.0,0.1579,-0.0861]],["c",0,[0.0,-0.0,0.1148,0.1184]],["c",0,[0.0,-0.0,-0.1148,0.1184]],["c",0,[0.0,-0.0,-0.1148,-0.1184]],["c",0,[0.0,-0.0,0.1148,-0.1184]],["c",0,[0.0,-0.0,0.0603,0.1393]],["c",0,[0.0,-0.0,-0.0603,0.1393]],["c",0,[0.0,-0.0,-0.0603,-0.1393]],["c",0,[0.0,-0.0,0.0603,-0.1393]],["c",0,[0.0,-0.0,0.1857,0.0452]],["c",0,[0.0,-0.0,-0.1857,0.0452]],["c",0,[0.0,-0.0,-0.1857,-0.0452]],["c",0,[0.0,-0.0,0.1857,-0.0452]],["w",0,[0.0,-0.0,0.0399,0.1891]],["w",0,[0.0,-0.0,-0.0399,0.1891]],["w",0,[0.0,-0.0,-0.0399,-0.1891]],["w",0,[0.0,-0.0,0.0399,-0.1891]],["w",0,[0.0,-0.0,0.2521,0.0299]],["w",0,[0.0,-0.0,-0.2521,0.0299]],["w",0,[0.0,-0.0,-0.2521,-0.0299]],["w",0,[0.0,-0.0,0.2521,-0.0299]],["c",0,[0.0,-0.0,0.1952,-0.0]],["c",0,[0.0,-0.0,0.0,0.1464]],["c",0,[0.0,-0.0,-0.1952,-0.0]],["c",0,[0.0,-0.0,0.0,-0.1464]]]},{"n":18,"t":"\\u0646\\u062c\\u0645\\u0629 \\u0645\\u062a\\u0634\\u0627\\u0628\\u0643\\u0629","c":"r","mono":0,"el":[["w",0,[-0.1608,-0.0506,0.0623,0.316,-0.0674,0.2903,-0.3455,-0.2039]],["w",0,[-0.166,-0.1712,-0.4026,0.014,-0.3704,0.1214,-0.0415,-0.1455]],["w",0,[0.1193,-0.2233,-0.2625,-0.3012,-0.3455,-0.2039,0.1608,-0.1144]],["w",0,[0.1193,0.0809,0.3715,-0.1805,0.3974,-0.0856,0.2127,0.0934]],["w",0,[0.2127,-0.0163,0.0726,-0.3377,0.2054,-0.3066,0.2802,-0.0887]],["w",0,[-0.0882,0.0529,0.358,0.1136,0.275,0.1969,-0.0156,0.1774]]]},{"n":19,"t":"\\u0627\\u0644\\u0623\\u0644\\u0645\\u0627\\u0633\\u0629","c":"s","mono":0,"el":[["w",0,[-0.2571,-0.0643,0.0,0.2143]],["w",0,[0.2571,-0.0643,0.0,0.2143]],["w",0,[-0.1143,-0.2071,0.0,0.2143]],["w",0,[0.1143,-0.2071,0.0,0.2143]],["w",0,[-0.1143,-0.2071,-0.2571,-0.0643]],["w",0,[0.1143,-0.2071,0.2571,-0.0643]],["w",0,[-0.1143,-0.2071,0.1143,-0.2071]],["w",0,[-0.2571,-0.0643,0.2571,-0.0643]],["w",0,[0.0,-0.0643,0.0,0.2143]]]},{"n":20,"t":"\\u0628\\u064a\\u0646\\u0648\\u064a\\u0644 \\u0645\\u0631\\u0628\\u0639\\u0627\\u062a","c":"s","mono":0,"el":[["w",1,[0.0,-0.0,-0.277,-0.1656,-0.0561,-0.3734,0.2209,-0.2077]],["w",1,[0.0,-0.0,0.277,-0.1656,0.4979,0.0421,0.2209,0.2077]],["w",1,[0.0,-0.0,-0.1537,0.2394,-0.473,0.1241,-0.3192,-0.1153]],["w",1,[0.0,-0.0,0.1537,0.2394,-0.1655,0.3547,-0.3192,0.1153]],["w",1,[0.0,-0.0,0.3454,0.0591,0.2666,0.3182,-0.0789,0.2591]],["w",1,[0.0,-0.0,-0.3454,0.0591,-0.4243,-0.1999,-0.0789,-0.2591]],["w",1,[0.0,-0.0,-0.0,-0.2657,0.3543,-0.2657,0.3543,0.0]]]},{"n":21,"t":"\\u0634\\u064a\\u0641\\u0631\\u0648\\u0646 \\u0645\\u062a\\u0642\\u0627\\u0637\\u0639","c":"f","mono":0,"el":[["w",1,[-0.4314,-0.45,0.4333,-0.45,0.4333,0.45,-0.4333,0.45]],["c",0,[-0.0833,-0.3536,-0.3048,-0.3536,-0.3048,-0.0625]],["c",0,[0.0833,-0.3536,0.3048,-0.3536,0.3048,-0.0625]],["c",0,[0.3048,0.0625,0.3048,0.3536,0.0833,0.3536]],["c",0,[-0.0833,0.3536,-0.3048,0.3536,-0.3048,0.0625]],["w",0,[-0.1257,-0.1406,0.0617,0.0]],["w",0,[0.1874,-0.0943,0.0,0.0463]],["w",0,[0.1257,0.1406,-0.0617,0.0]],["w",0,[-0.1874,0.0943,0.0,-0.0463]],["c",0,[0.1898,-0.0498,0.0617,0.0463,0.1275,0.0956]],["c",0,[-0.1898,0.0498,-0.0617,-0.0463,-0.1275,-0.0956]],["c",0,[-0.0664,-0.1423,0.0617,-0.0463,0.1275,-0.0956]],["c",0,[0.0664,0.1423,-0.0617,0.0463,-0.1275,0.0956]]]},{"n":22,"t":"\\u0632\\u062c\\u0632\\u0627\\u062c \\u0637\\u0648\\u064a\\u0644","c":"l","mono":0,"el":[["w",0,[0.0765,-0.4192,0.055,-0.2601,-0.069,-0.2197,0.2112,-0.1349,-0.1789,-0.08,0.0065,-0.0153,-0.0065,0.063,0.0991,0.1034,-0.1552,0.1268,0.0388,0.1721,-0.0905,0.1963,0.0948,0.2569,-0.0345,0.2593,-0.042,0.2916]]]},{"n":23,"t":"\\u0645\\u0639\\u064a\\u0646\\u0627\\u062a \\u0641\\u0648\\u0642 \\u0628\\u0639\\u0636 \\u0628\\u0625\\u0637\\u0627\\u0631","c":"f","mono":0,"el":[["w",1,[0.0603,-0.3102,0.2683,-0.1826,0.0603,-0.0549,-0.1476,-0.1826]],["w",1,[0.055,-0.1704,0.236,-0.0897,0.055,-0.0089,-0.1261,-0.0897]],["w",1,[0.0517,-0.0743,0.2112,-0.0194,0.0517,0.0355,-0.1078,-0.0194]],["c",0,[-0.4009,-0.3288,-0.2069,0.0452,0.306,0.0468,0.4806,-0.2237]]]}]');
+// ================= LED PROFILE ENGINE (one geometry source) =================
+const LEDCAT=[["all","الكل"],["f","إطارات"],["l","خطوط وزجزاج"],["s","أشكال"],["r","شعاع ونجوم"]];
+const LCN={w:"دافئ",c:"بارد"},LCS={w:"#ffb020",c:"#38bdf8"},LCP={w:"#d9910f",c:"#2b7fd1"};
+const LED={};
+LED.get=n=>LEDG.find(d=>d.n==n);
+const r1=v=>Math.round(v*10)/10,f1=v=>{v=r1(v);return String(Object.is(v,-0)?0:v)};
+const DEG=180/Math.PI;
+LED.defW=(r,d)=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;d.el.forEach(e=>{for(let i=0;i<e[2].length;i+=2){x0=Math.min(x0,e[2][i]);x1=Math.max(x1,e[2][i]);y0=Math.min(y0,e[2][i+1]*4/3);y1=Math.max(y1,e[2][i+1]*4/3)}});
+ const w=Math.min(r.W*.86/(x1-x0),r.L*.86/(y1-y0));return Math.max(40,Math.floor(w/5)*5)};
+LED.bbox=d=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;d.el.forEach(e=>{for(let i=0;i<e[2].length;i+=2){x0=Math.min(x0,e[2][i]);x1=Math.max(x1,e[2][i]);y0=Math.min(y0,e[2][i+1]*4/3);y1=Math.max(y1,e[2][i+1]*4/3)}});return[x0,y0,x1,y1]};
+LED.put=(r,n)=>{const d=LED.get(n);const W=LED.defW(r,d);const b=LED.bbox(d);r.led2={n:n,W:W,cx:Math.round(r.W/2-(b[0]+b[2])/2*W),cy:Math.round(r.L/2-(b[1]+b[3])/2*W),bar:200,kerf:.3,wpm:10}};
+// model: absolute vertices in room cm, quantised to 0.1 cm. This is the ONLY geometry used for drawing, steps, stencils, sheets.
+LED.model=(r,L2)=>{L2=L2||r.led2;if(!L2)return null;const d=LED.get(L2.n);const W=L2.W;
+ const els=d.el.map((e,i)=>{const v=[];for(let k=0;k<e[2].length;k+=2)v.push([r1(L2.cx+e[2][k]*W),r1(L2.cy+e[2][k+1]*W*4/3)]);return{i:i,c:e[0],closed:!!e[1],v:v}});
+ return{n:L2.n,name:d.t,W:W,cx:L2.cx,cy:L2.cy,room:{W:r.W,L:r.L},els:els,bar:L2.bar||200,kerf:L2.kerf==null?.3:L2.kerf,wpm:L2.wpm||10}};
+LED.segsOf=e=>{const n=e.v.length,m=e.closed?n:n-1,o=[];for(let k=0;k<m;k++){const a=e.v[k],b=e.v[(k+1)%n];o.push([a,b])}return o};
+// steps data derived from the model: start point + (length, heading) per segment, turn/cut at each corner
+LED.steps=M=>M.els.map(e=>{const S=LED.segsOf(e);const segs=S.map(([a,b])=>{const dx=b[0]-a[0],dy=b[1]-a[1];return{len:Math.hypot(dx,dy),rad:Math.atan2(dy,dx)}});
+ const n=e.v.length;const corner=[];
+ for(let k=0;k<n;k++){const hasIn=e.closed||k>0,hasOut=e.closed||k<n-1;if(hasIn&&hasOut){const a=segs[(k-1+segs.length)%segs.length],b=segs[k%segs.length];let t=Math.abs(b.rad-a.rad)*DEG;t=t%360;if(t>180)t=360-t;corner.push({turn:t,interior:180-t,cut:t/2})}else corner.push(null)}
+ const cuts=segs.map((s,k)=>{const a=e.closed?corner[k]:corner[k],b=e.closed?corner[(k+1)%n]:corner[k+1];return[a?a.cut:90,b?b.cut:90]});
+ return{i:e.i,c:e.c,closed:e.closed,start:e.v[0].slice(),segs:segs,corner:corner,cuts:cuts}});
+LED.rebuild=(st)=>{const out=[];let max=0;st.forEach(s=>{const p=[s.start.slice()];s.segs.forEach(g=>{const q=p[p.length-1];p.push([q[0]+g.len*Math.cos(g.rad),q[1]+g.len*Math.sin(g.rad)])});if(s.closed)p.pop();out.push(p)});return out};
+LED.cmpPts=(A,B)=>{let m=0;if(A.length!=B.length)return 1e9;A.forEach((p,i)=>{p.forEach((q,k)=>{m=Math.max(m,Math.abs(q-B[i][k]))})});return m};
+// display-rounded values (what the worker reads): lengths 0.1, angles 0.1 deg, offsets 0.1
+LED.disp=(M,st)=>st.map((s,i)=>({verts:M.els[i].v.map(p=>({x:r1(p[0]),y:r1(p[1])})),segs:s.segs.map((g,k)=>{const a=((g.rad*DEG)%180+180)%180;return{len:r1(g.len),ang:r1(a),cut:s.cuts[k].map(r1)}})}));
+// stencil classes
+LED.cls=(M,st)=>{
+ const out=[],used=new Set();
+ // fans: straight elements whose line passes through the design centre
+ const lines=st.map((s,i)=>({s:s,i:i,e:M.els[i]})).filter(o=>o.e.v.length==2);
+ const rays=lines.filter(o=>{const[a,b]=o.e.v;const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);const d=Math.abs((M.cx-a[0])*dy-(M.cy-a[1])*dx)/L;return d<.3});
+ if(rays.length>=6){const g={};rays.forEach(o=>{const[a,b]=o.e.v;const da=Math.hypot(a[0]-M.cx,a[1]-M.cy),db=Math.hypot(b[0]-M.cx,b[1]-M.cy);const ri=Math.min(da,db),ro=Math.max(da,db);const sameSide=(Math.hypot(a[0]-M.cx,a[1]-M.cy)>0&&((a[0]-M.cx)*(b[0]-M.cx)+(a[1]-M.cy)*(b[1]-M.cy))>0);const k=o.e.c+"|"+r1(ri/2)*2+"|"+r1(ro/2)*2;(g[k]=g[k]||[]).push({o:o,ri:ri,ro:ro,far:da>db?a:b})});
+  Object.keys(g).forEach(k=>{const m=g[k];if(m.length<3)return;const angs=m.map(x=>{let a=Math.atan2(x.far[1]-M.cy,x.far[0]-M.cx)*DEG;return((a%360)+360)%360}).sort((p,q)=>p-q);
+   const ri=m.reduce((s,x)=>s+x.ri,0)/m.length,ro=m.reduce((s,x)=>s+x.ro,0)/m.length;m.forEach(x=>used.add(x.o.i));out.push({kind:"fan",c:m[0].o.e.c,idx:m.map(x=>x.o.i),count:m.length,ri:r1(ri),ro:r1(ro),angs:angs.map(r1),practical:ro<=120,max:ro*2})})}
+ // polygon classes
+ const sig=(s,e)=>{const n=s.segs.length;const L=s.segs.map(g=>g.len);const T=[];for(let k=0;k<e.v.length;k++)T.push(s.corner[k]?s.corner[k].turn:-1);
+  if(e.closed){let best=null;for(const rev of[0,1])for(let sh=0;sh<n;sh++){const l=[],t=[];for(let k=0;k<n;k++){const kk=rev?(sh-k+n)%n:(sh+k)%n;l.push(rev?L[(kk-1+n)%n]:L[kk]);t.push(T[kk])}
+    const key=l.concat(t);if(!best||cmpk(key,best.key)<0)best={key:key,l:l,t:t}}return best}
+  const a={key:L.concat(T),l:L,t:T},bk=L.slice().reverse().concat(T.slice().reverse());const b={key:bk,l:L.slice().reverse(),t:T.slice().reverse()};return cmpk(a.key,b.key)<=0?a:b};
+ const cmpk=(a,b)=>{for(let i=0;i<a.length;i++){if(Math.abs(a[i]-b[i])>1e-9)return a[i]-b[i]}return 0};
+ const cl=[];
+ st.forEach((s,i)=>{if(used.has(i)||M.els[i].v.length<3)return;const sg=sig(s,M.els[i]);
+  const f=cl.find(c=>c.closed==M.els[i].closed&&c.col==M.els[i].c&&c.key.length==sg.key.length&&c.key.every((v,k)=>Math.abs(v-sg.key[k])<(k<sg.l.length?.35:.6)));
+  if(f)f.idx.push(i);else cl.push({closed:M.els[i].closed,col:M.els[i].c,key:sg.key,l:sg.l,t:sg.t,idx:[i]})});
+ cl.forEach(c=>{const L=c.l.slice(),T=c.t.slice();
+  // build average dims from members
+  const mem=c.idx.map(i=>sig(st[i],M.els[i]));const l=L.map((_,k)=>r1(mem.reduce((s,m)=>s+m.l[k],0)/mem.length)),t=T.map((v,k)=>v<0?-1:r1(mem.reduce((s,m)=>s+m.t[k],0)/mem.length));
+  // geometry for the card: turtle from dims
+  // direction of turns from first member
+  const ex=M.els[c.idx[0]];c.dims={l:l,t:t};
+  let xs=ex.v.map(p=>p[0]),ys=ex.v.map(p=>p[1]);c.bw=Math.max(...xs)-Math.min(...xs);c.bh=Math.max(...ys)-Math.min(...ys);
+  c.practical=Math.max(c.bw,c.bh)<=120;out.push({kind:"poly",c:c.col,closed:c.closed,idx:c.idx,count:c.idx.length,l:l,t:t,practical:c.practical,bw:c.bw,bh:c.bh,sig:mem,max:Math.max(c.bw,c.bh)})});
+ // corner templates for elements too big for a whole stencil
+ const cornerV=[];out.filter(o=>o.kind=="poly"&&!o.practical).forEach(o=>o.idx.forEach(i=>{st[i].corner.forEach(cn=>{if(cn&&cn.turn>.5)cornerV.push(cn.interior)})}));
+ cornerV.sort((a,b)=>a-b);const cc=[];cornerV.forEach(v=>{const l=cc[cc.length-1];if(l&&v-l.min<.35){l.n++;l.sum+=v}else cc.push({min:v,n:1,sum:v})});
+ cc.forEach(g=>{const a=g.sum/g.n;out.push({kind:"corner",interior:r1(a),count:g.n,cut:r1((180-a)/2),practical:true})});
+ // straight cuts: just note
+ const straight=lines.filter(o=>!used.has(o.i));
+ return{list:out,straight:straight.map(o=>o.i)}};
+// shape rebuilt from the stencil dims (first member orientation) vs the real element: congruence test
+LED.stencilCheck=(M,st,cls)=>{let max=0;cls.list.forEach(c=>{if(c.kind!="poly")return;c.idx.forEach(i=>{const s=st[i];const sg=c.sig;const e=M.els[i];const n=e.v.length;const lens=s.segs.map(g=>g.len);
+  // compare sorted edge lengths and sorted corner angles within class dims
+  const a=lens.slice().sort((p,q)=>p-q),b=c.l.slice().sort((p,q)=>p-q);a.forEach((v,k)=>{max=Math.max(max,Math.abs(v-b[k]))});const ta=s.corner.filter(x=>x).map(x=>x.turn).sort((p,q)=>p-q),tb=c.t.filter(x=>x>=0).sort((p,q)=>p-q);ta.forEach((v,k)=>{max=Math.max(max,Math.abs(v-tb[k])/3)})})});
+ let fan=0;cls.list.forEach(c=>{if(c.kind!="fan")return;c.idx.forEach(i=>{const e=M.els[i];const da=Math.hypot(e.v[0][0]-M.cx,e.v[0][1]-M.cy),db=Math.hypot(e.v[1][0]-M.cx,e.v[1][1]-M.cy);fan=Math.max(fan,Math.abs(Math.min(da,db)-c.ri),Math.abs(Math.max(da,db)-c.ro))})});
+ return{poly:max,fan:fan}};
+// pack cuts on bars (first fit decreasing)
+LED.pack=(M,st)=>{const items=[];st.forEach((s,i)=>s.segs.forEach((g,k)=>items.push({e:i,k:k,len:g.len,c:M.els[i].c,cut:s.cuts[k]})));
+ const bars=[];const B=M.bar,K=M.kerf;const parts=[];items.slice().sort((a,b)=>b.len-a.len).forEach(it=>{let L=it.len,pc=0;const np=Math.ceil((L-1e-9)/B);while(L>1e-9){const take=Math.min(L,B);parts.push(Object.assign({},it,{len:take,piece:np>1?++pc+"/"+np:""}));L-=take}});
+ parts.sort((a,b)=>b.len-a.len).forEach(p=>{let b=bars.find(x=>x.free>=p.len+K-1e-9);if(!b){b={cuts:[],free:B};bars.push(b)}b.cuts.push(p);b.free-=p.len+K});
+ const total=items.reduce((s,x)=>s+x.len,0);return{items:items,bars:bars,total:total,pieces:parts.length,waste:bars.length*B-total}};
+LED.drivers=[12,18,24,36,48,60,100,150,200,300,400];
+LED.driver=(M,total)=>{const w=total/100*M.wpm*1.25;const d=LED.drivers.find(x=>x>=w);return{watts:w,pick:d||Math.ceil(w/100)*100}};
+// ceiling bounds + far point
+LED.bounds=M=>{let far=0,fp=null,mn=1e9,mnp=null,out=[];M.els.forEach(e=>e.v.forEach(p=>{const d=Math.hypot(p[0]-M.cx,p[1]-M.cy);if(d>far){far=d;fp=p}
+  const m=Math.min(p[0],M.room.W-p[0],p[1],M.room.L-p[1]);if(m<mn){mn=m;mnp=p}if(p[0]<-1e-9||p[1]<-1e-9||p[0]>M.room.W+1e-9||p[1]>M.room.L+1e-9)out.push(p)}));
+ return{ok:!out.length,far:far,farPt:fp,margin:mn,marginPt:mnp,out:out}};
+// the automatic check
+LED.verify=r=>{const M=LED.model(r);const st=LED.steps(M);const rb=LED.rebuild(st);let A=0,sumOK=true,tot=0;
+ rb.forEach((p,i)=>{A=Math.max(A,LED.cmpPts(p,M.els[i].v))});
+ // sum of displayed lengths per element vs polyline length from vertices
+ const dsp=LED.disp(M,st);let sumErr=0;dsp.forEach((d,i)=>{const a=d.segs.reduce((s,g)=>s+g.len,0);const b=LED.segsOf(M.els[i]).reduce((s,[p,q])=>s+Math.hypot(q[0]-p[0],q[1]-p[1]),0);sumErr=Math.max(sumErr,Math.abs(a-b)/Math.max(1,d.segs.length)*1)});
+ // displayed offsets must reproduce displayed lengths (rounded to 0.1)
+ let dispErr=0;dsp.forEach(d=>{d.segs.forEach((g,k)=>{const a=d.verts[k],b=d.verts[(k+1)%d.verts.length];dispErr=Math.max(dispErr,Math.abs(Math.hypot(b.x-a.x,b.y-a.y)-g.len))})});
+ const pk=LED.pack(M,st);const packSum=pk.bars.reduce((s,b)=>s+b.cuts.reduce((q,c)=>q+c.len,0),0);const packErr=Math.abs(packSum-pk.total);
+ const cls=LED.cls(M,st);const sc=LED.stencilCheck(M,st,cls);const bd=LED.bounds(M);
+ // every element belongs to a stencil class or is a straight cut
+ const covered=new Set();cls.list.forEach(c=>c.idx&&c.idx.forEach(i=>covered.add(i)));cls.straight.forEach(i=>covered.add(i));
+ const all=covered.size==M.els.length;
+ const ok=A<1e-6&&sumErr<.06&&dispErr<.051&&packErr<1e-6&&sc.poly<.4&&sc.fan<.4&&all;
+ return{ok:ok,M:M,st:st,dsp:dsp,pk:pk,cls:cls,bd:bd,A:A,sumErr:sumErr,dispErr:dispErr,packErr:packErr,sc:sc,all:all,total:pk.total,drv:LED.driver(M,pk.total)}};
+
+// ================= LED UI =================
+LED.pal=()=>LCP;
+LED.lineSVG=(e,u,o)=>{o=o||{};const P=LCP[e.c]||LCP.w;const pts=e.v.map(p=>p[0]+","+p[1]).join(" ");const tag=e.closed?"polygon":"polyline";const w=o.w||Math.max(2.2,u*.2);
+ return `<${tag} points="${pts}" fill="none" stroke="${o.hi?"#ef4444":P}" stroke-opacity=".28" stroke-width="${w*2.6}" stroke-linejoin="round" stroke-linecap="round"/><${tag} points="${pts}" fill="none" stroke="${o.hi?"#dc2626":P}" stroke-width="${w}" stroke-linejoin="miter" stroke-linecap="butt"/>`};
+LED.draw=(r,u)=>{const M=LED.model(r);if(!M)return"";return `<g pointer-events="none">${M.els.map(e=>LED.lineSVG(e,u)).join("")}</g>`};
+LED.room=(r,o)=>{o=o||{};const M=o.M||LED.model(r);const u=unit(r),W=r.W,L=r.L,pad=u*3.2;const k=o.k==null?M.els.length:o.k;
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} ${-pad} ${W+2*pad} ${L+2*pad}" ${o.id?`id="${o.id}"`:""} style="width:100%;display:block;background:#f4f1ea;border-radius:12px" font-family="${FONT}">`;
+ s+=`<rect x="0" y="0" width="${W}" height="${L}" fill="#fff"/>`;let g="";for(let x=50;x<W;x+=50)g+=`M${x} 0V${L}`;for(let y=50;y<L;y+=50)g+=`M0 ${y}H${W}`;s+=`<path d="${g}" stroke="#e3ddd0" stroke-width="${u*.05}"/>`;
+ s+=`<rect x="0" y="0" width="${W}" height="${L}" fill="none" stroke="#1e293b" stroke-width="${u*.5}"/>`;
+ // centre mark
+ const cx=M.cx,cy=M.cy,cs=u*1.1;s+=`<path d="M${cx-cs} ${cy}H${cx+cs}M${cx} ${cy-cs}V${cy+cs}" stroke="#0f172a" stroke-width="${u*.12}"/><circle cx="${cx}" cy="${cy}" r="${u*.35}" fill="#0f172a"/>`;
+ M.els.forEach((e,i)=>{if(i<k&&!(o.hi!=null&&i==o.hi))s+=LED.lineSVG(e,u)});
+ if(o.hi!=null&&o.hi<k){const e=M.els[o.hi];s+=LED.lineSVG(e,u,{hi:1});
+  if(e.v.length<=9)e.v.forEach((p,j)=>{const nx=p[0]<=W-p[0]?0:W,ny=p[1]<=L-p[1]?0:L;s+=`<path d="M${nx} ${p[1]}H${p[0]}M${p[0]} ${ny}V${p[1]}" stroke="#2563eb" stroke-width="${u*.09}" stroke-dasharray="${u*.35} ${u*.25}"/>`+txt(f1(Math.abs(p[0]-nx)),(nx+p[0])/2,p[1]-u*.65,u*.62,{c:"#1d4ed8",w:700})+txt(f1(Math.abs(p[1]-ny)),p[0]+u*.65,(ny+p[1])/2,u*.62,{c:"#1d4ed8",w:700,r:-90})});
+  e.v.forEach((p,j)=>{s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${u*.55}" fill="#dc2626" stroke="#fff" stroke-width="${u*.1}"/>`+txt(j+1,p[0],p[1],u*.62,{c:"#fff",w:800})})}
+ if(o.nums){M.els.forEach((e,i)=>{if(i<k){const p=e.v[0];s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${u*.7}" fill="#0f172a"/>`+txt(i+1,p[0],p[1],u*.7,{c:"#fff",w:800})}})}
+ s+=txt(W+" سم",W/2,L+pad*.55,u*.9,{c:"#0f172a",w:700})+txt(L+" سم",W+pad*.55,L/2,u*.9,{c:"#0f172a",w:700,r:90});
+ return s+"</svg>"};
+LED.thumb=d=>{let s=`<svg viewBox="-.5 -.667 1 1.334" preserveAspectRatio="xMidYMid meet">`;d.el.forEach(e=>{const p=[];for(let i=0;i<e[2].length;i+=2)p.push(e[2][i]+","+e[2][i+1]*4/3);const tg=e[1]?"polygon":"polyline",c=LCP[e[0]];s+=`<${tg} points="${p.join(" ")}" fill="none" stroke="${c}" stroke-width="${d.el.length>30?.007:.014}" stroke-linejoin="miter"/>`});return s+`</svg>`};
+LED.stencilSVG=(c,M,st)=>{ // returns svg string for a stencil card
+ const col=LCP[c.c||"w"];const W=300,H=220;
+ if(c.kind=="poly"){const e=M.els[c.idx[0]];let v=e.v.map(p=>p.slice());
+  // rotate so the longest edge is horizontal
+  const S=LED.segsOf(e);let bi=0,bl=0;S.forEach(([a,b],i)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>bl){bl=l;bi=i}});const[a,b]=S[bi];const ang=-Math.atan2(b[1]-a[1],b[0]-a[0]);
+  v=v.map(p=>[(p[0]-a[0])*Math.cos(ang)-(p[1]-a[1])*Math.sin(ang),(p[0]-a[0])*Math.sin(ang)+(p[1]-a[1])*Math.cos(ang)]);
+  const xs=v.map(p=>p[0]),ys=v.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const sc=Math.min((W-90)/(x1-x0||1),(H-80)/(y1-y0||1));
+  const T=p=>[45+(p[0]-x0)*sc+((W-90)-(x1-x0)*sc)/2,40+(p[1]-y0)*sc+((H-80)-(y1-y0)*sc)/2];const q=v.map(T);
+  let s=`<${e.closed?"polygon":"polyline"} points="${q.map(p=>p.join(",")).join(" ")}" fill="#fff7e0" stroke="${col}" stroke-width="3" stroke-linejoin="miter"/>`;
+  const n=v.length,m=e.closed?n:n-1;const cx=q.reduce((s,p)=>s+p[0],0)/n,cy=q.reduce((s,p)=>s+p[1],0)/n;
+  for(let i=0;i<m;i++){const p=q[i],pp=q[(i+1)%n];const mx=(p[0]+pp[0])/2,my=(p[1]+pp[1])/2;let dx=mx-cx,dy=my-cy;const dd=Math.hypot(dx,dy)||1;s+=txt(f1(c.l[i%c.l.length]),mx+dx/dd*13,my+dy/dd*13,13,{c:"#0f172a",w:700})}
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="${FONT}"><rect width="${W}" height="${H}" fill="#fff"/>${s}</svg>`}
+ if(c.kind=="fan"){const R=c.ro,sc=(Math.min(W,H)/2-26)/R;const cx=W/2,cy=H/2;let s=`<circle cx="${cx}" cy="${cy}" r="${c.ri*sc}" fill="none" stroke="#94a3b8" stroke-dasharray="4 3"/><circle cx="${cx}" cy="${cy}" r="${R*sc}" fill="none" stroke="#94a3b8" stroke-dasharray="4 3"/>`;
+  c.angs.forEach(a=>{const r=a/DEG;s+=`<path d="M${cx+Math.cos(r)*c.ri*sc} ${cy+Math.sin(r)*c.ri*sc}L${cx+Math.cos(r)*R*sc} ${cy+Math.sin(r)*R*sc}" stroke="${col}" stroke-width="2.4"/>`});
+  s+=`<circle cx="${cx}" cy="${cy}" r="3" fill="#0f172a"/>`+txt("R "+f1(c.ro),cx+R*sc*.7,cy-R*sc*.75,12,{c:"#0f172a",w:700})+txt("r "+f1(c.ri),cx+c.ri*sc+4,cy-10,12,{c:"#0f172a",w:700,a:"start"});
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="${FONT}"><rect width="${W}" height="${H}" fill="#fff"/>${s}</svg>`}
+ // corner
+ const a=c.interior/DEG,A=90;let s=`<path d="M${150+Math.cos(Math.PI-a/2+Math.PI/2*0)*0} 0"/>`;
+ const o=[150,150],len=110;const d1=[Math.cos(-a/2-Math.PI/2+Math.PI/2),0];
+ const h=-Math.PI/2;const p1=[o[0]+len*Math.cos(h-a/2),o[1]+len*Math.sin(h-a/2)],p2=[o[0]+len*Math.cos(h+a/2),o[1]+len*Math.sin(h+a/2)];
+ s=`<path d="M${p1} L${o} L${p2}" fill="none" stroke="${col}" stroke-width="4" stroke-linejoin="miter"/><path d="M${o[0]} ${o[1]}L${o[0]} ${o[1]-len}" stroke="#94a3b8" stroke-dasharray="5 4"/>`+txt(f1(c.interior)+"°",o[0],o[1]-38,22,{c:"#0f172a",w:800})+txt("قطع "+f1(c.cut)+"° لكل طرف",o[0],o[1]+36,16,{c:"#b45309",w:700,dir:1});
+ return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="${FONT}"><rect width="${W}" height="${H}" fill="#fff"/>${s}</svg>`};
+LED.stencilTitle=c=>c.kind=="poly"?`إستامبة ${c.closed?"شكل مقفول":"خط مكسّر"} ${LCN[c.c]||""} — ${c.count} ${c.count>1?"قطع":"قطعة"}`:c.kind=="fan"?`إستامبة شعاع ${LCN[c.c]||""} — ${c.count} خط`:`إستامبة زاوية ${f1(c.interior)}° — ${c.count} ${c.count>1?"ركن":"ركن"}`;
+LED.stencilTxt=c=>{if(c.kind=="poly")return `الأضلاع بالسم: ${c.l.map(f1).join(" ، ")}`+(c.practical?"":"  (كبيرة: استعمل المقاسات من الحيطة، وإستامبة الركن)");
+ if(c.kind=="fan")return `بعد أول الخط عن المركز ${f1(c.ri)} سم، طول الخط ${f1(c.ro-c.ri)} سم، آخره ${f1(c.ro)} سم`+(c.practical?"":" (كبيرة)");
+ return `ركن ${f1(c.interior)}° — قطع البروفايل ${f1(c.cut)}° من كل طرف`};
+LED.stencilVisible=c=>c.kind=="poly"?c.practical:c.kind=="fan"?c.practical:true;
+// ---------- screens ----------
+let LS={tab:"all",n:0,k:0,tmp:null,play:null,roomIdx:0};
+function ledStop(){if(LS.play){clearInterval(LS.play);LS.play=null}}
+function ledR(){const j=JOB();return j.rooms[Math.min(LS.roomIdx,j.rooms.length-1)]}
+function ledG(){ledStop();const r=ledR();const list=LEDG.filter(d=>LS.tab=="all"||d.c==LS.tab);
+ scr(`<div class="top"><button class="ib" data-l="bk">‹</button><h1>رسمات الليد للسقف (${LEDG.length})</h1><button class="ib" data-l="gx">⚙ التنفيذ</button></div><div class="tabs2">${LEDCAT.map(c=>`<button class="tb ${LS.tab==c[0]?"on":""}" data-l="tab" data-n="${c[0]}">${c[1]}</button>`).join("")}</div>
+ <div class="body"><div class="gal">${list.map(d=>`<button class="gc ${r.led2&&r.led2.n==d.n?"on":""}" data-l="pick" data-n="${d.n}">${LED.thumb(d)}<b>${d.n}. ${d.t}</b><small>${d.el.length} ${d.el.length>1?"عنصر":"عنصر"}${r.led2&&r.led2.n==d.n?" • في السقف ✔":""}</small></button>`).join("")}</div></div>`)}
+function ledD(n){ledStop();const r=ledR();const d=LED.get(n);LS.n=n;
+ if(!LS.tmp||LS.tmp.n!=n){if(r.led2&&r.led2.n==n)LS.tmp=Object.assign({},r.led2);else{const t=r.led2;LED.put(r,n);LS.tmp=Object.assign({},r.led2);r.led2=t}}
+ scr(`<div class="top"><button class="ib" data-l="gal">‹</button><h1>${n}. ${d.t}</h1></div><div class="body"><div id="ldp"></div><div id="ldm"></div>
+ <div class="two"><div><label class="lb">عرض الرسمة (سم)</label><input class="in" id="lw" inputmode="decimal" value="${LS.tmp.W}"></div><div><label class="lb">&nbsp;</label><button class="btn2" data-l="fit" style="width:100%;height:46px">ظبّط على السقف</button></div></div>
+ <div class="two"><div><label class="lb">نقطة المركز من الشمال (سم)</label><input class="in" id="lx" inputmode="decimal" value="${LS.tmp.cx}"></div><div><label class="lb">نقطة المركز من فوق (سم)</label><input class="in" id="ly" inputmode="decimal" value="${LS.tmp.cy}"></div></div>
+ <div class="note">السقف ${r.W} × ${r.L} سم — الرسمة بتتحط من نقطة المركز، وكل المقاسات بتتحسب من نفس الرسمة.</div>
+ <button class="btn2 y2" style="width:100%;margin-top:10px;padding:14px" data-l="put">${r.led2&&r.led2.n==n?"حدّث الرسمة في السقف":"حط في السقف"}</button>
+ ${r.led2?`<button class="btn2" style="width:100%;margin-top:8px" data-l="x">⚙ تنفيذ الليد بروفايل (خطوة خطوة)</button><button class="btn2 rd" style="width:100%;margin-top:8px" data-l="rm">شيل الرسمة من السقف</button>`:""}<div style="height:90px"></div></div>`);
+ const upd=()=>{const t=LS.tmp;t.W=Math.max(20,+$("lw").value||t.W);t.cx=+$("lx").value||0;t.cy=+$("ly").value||0;ledDPrev()};["lw","lx","ly"].forEach(i=>$(i).oninput=upd);ledDPrev()}
+function ledDPrev(){const r=ledR(),t=LS.tmp;const M=LED.model(r,t);const b=LED.bounds(M);$("ldp").innerHTML=LED.room(r,{M:M});
+ $("ldm").innerHTML=b.ok?`<div class="okb">الشكل داخل حدود السقف. أبعد نقطة: ${f1(b.far)} سم من المركز</div>`:`<div class="erb">الشكل طالع برّه السقف (${b.out.length} نقطة). صغّر العرض أو حرّك المركز</div>`}
+function ledPut(){const r=ledR(),t=LS.tmp;const M=LED.model(r,t);if(!LED.bounds(M).ok&&!confirm("الرسمة طالعة برّه حدود السقف. تحطها برضو؟"))return;r.led2=Object.assign({bar:200,kerf:.3,wpm:10},r.led2||{},t);LS.k=0;save();ledX()}
+function ledX(){ledStop();const r=ledR();if(!r.led2){ledG();return}const n=r.led2.n;LS.k=0;
+ const V=LED.verify(r);LS.V=V;const M=V.M,bd=V.bd,pk=V.pk,drv=V.drv;
+ const sec=(t,h)=>`<div class="sec">${t}</div>${h}`;
+ let h=`<div class="top"><button class="ib" data-l="bk">‹</button><h1>تنفيذ الليد: ${n}. ${M.name}</h1><button class="ib" data-l="gal">🔁 غيّر الرسمة</button></div><div class="body">`;
+ h+=sec("مراجعة الشكل",`<div id="lxd"></div>`);
+ h+=`<div class="${bd.ok?"okb":"erb"}" style="margin-top:8px">${bd.ok?`الشكل داخل حدود السقف. أبعد نقطة: ${f1(bd.far)} سم من المركز. أقرب نقطة للحيطة: ${f1(bd.margin)} سم`:`الشكل طالع برّه حدود السقف عند ${bd.out.length} نقطة. غيّر العرض أو المركز`}</div>`;
+ h+=`<div class="${V.ok?"okb":"erb"}" id="lxchk" style="margin-top:6px">${V.ok?`✔ الخطوات بتبني نفس الشكل المرسوم بالظبط (أقصى فرق ${(Math.max(V.A,V.dispErr)*10).toFixed(2)} مم، ${M.els.length} عنصر)`:`✖ في فرق بين الخطوات والرسمة — ما تنفذش، ابعتلنا`}</div>`;
+ h+=sec("المقاسات والنتايج",`<div class="res"><div><b>${f1(V.total/100*100)/100}</b><span>إجمالي الطول (م)</span></div><div><b>${pk.bars.length}</b><span>أعواد بروفايل ${M.bar} سم</span></div><div><b>${pk.pieces}</b><span>قطعة قص</span></div><div><b>${drv.pick}</b><span>وات درايفر</span></div></div>
+ <div class="two"><div><label class="lb">طول العود (سم)</label><input class="in" id="lbar" inputmode="decimal" value="${M.bar}"></div><div><label class="lb">وات للمتر</label><input class="in" id="lwpm" inputmode="decimal" value="${M.wpm}"></div></div>
+ <div class="note">الدرايفر = الطول × ${M.wpm} وات × 1.25 احتياطي = ${f1(drv.watts)} وات، فاخترنا ${drv.pick} وات. سمك قطع المنشار ${M.kerf} سم محسوب. فاضل ${f1(pk.waste)} سم هالك.</div>`);
+ h+=sec("جدول القص (أعواد "+M.bar+" سم)",`<div class="tbl">${pk.bars.map((b,i)=>`<div class="tr"><b>عود ${i+1}</b><span>${b.cuts.map(c=>`${f1(c.len)}${c.piece?" ("+c.piece+")":""} [عنصر ${c.e+1}]`).join(" + ")}</span><small>فاضل ${f1(b.free+M.kerf)}</small></div>`).join("")}</div>`);
+ const vis=V.cls.list.filter(LED.stencilVisible),hid=V.cls.list.filter(c=>!LED.stencilVisible(c));
+ h+=sec("الإستامبات (إستامبة بالمقاسات)",(vis.length?`<div class="gal">${vis.map(c=>`<div class="sc">${LED.stencilSVG(c,M,V.st)}<b>${LED.stencilTitle(c)}</b><small>${LED.stencilTxt(c)}</small></div>`).join("")}</div>`:"")+(V.cls.straight.length?`<div class="note">${V.cls.straight.length} خط مستقيم: بيتقص بالطول من الجدول ومفيش إستامبة لازمة (مسطرة + خيط).</div>`:"")+(hid.length?`<div class="note">${hid.map(c=>LED.stencilTitle(c)+" — أكبر من 120 سم: بيتعلّم بمقاسات الحيطة من الجدول").join("<br>")}</div>`:"")+`<div class="note">أقصى فرق بين الإستامبة وأي قطعة: ${(Math.max(V.sc.poly,V.sc.fan)*10).toFixed(1)} مم.</div>`);
+ h+=sec("التنفيذ خطوة خطوة",`<div class="lstp">${LED.guide(V).map((t,i)=>`<div><i>${i+1}</i><span>${t}</span></div>`).join("")}</div>`);
+ h+=`<button class="btn2 y2" style="width:100%;margin-top:14px;padding:14px" data-g="exp">📄 اطبع ورقة الليد (PDF)</button><div style="height:90px"></div></div>`;
+ scr(h);ledXU();
+ $("lbar").onchange=()=>{r.led2.bar=Math.max(60,+$("lbar").value||200);save();ledX()};$("lwpm").onchange=()=>{r.led2.wpm=Math.max(1,+$("lwpm").value||10);save();ledX()}}
+LED.guide=V=>{const M=V.M,r=M.room,bd=V.bd;const t=[];
+ t.push(`راجع أبعاد السقف على الطبيعة: ${r.W} × ${r.L} سم، والمقاسات من وش الحيطة قبل اللياسة. الرسمة عرضها ${f1(M.W)} سم.`);
+ t.push(`علّم نقطة المركز: ${f1(M.cx)} سم من الحيطة الشمال و ${f1(M.cy)} سم من فوق.`);
+ t.push(`علّم نقط كل عنصر من جدول "العنصر الجاري": كل نقطة بمقاسين من أقرب حيطتين. عدد العناصر ${M.els.length} وإجمالي النقط ${M.els.reduce((s,e)=>s+e.v.length,0)}.`);
+ t.push(`شد خيط الصباغة بين كل نقطتين وراجع الطول والميل من الجدول (الأطوال من نقطة لنقطة).`);
+ t.push(`اقطع البروفايل من جدول القص: ${V.pk.bars.length} عود ${M.bar} سم، ${V.pk.pieces} قطعة. قطع الركن مكتوب لكل قطعة (مثلاً 45° لركن 90°).`);
+ const st=V.cls.list.filter(LED.stencilVisible).length;t.push(st?`استعمل الإستامبات (${st}) للأشكال المتكررة وراجع المقاسات المكتوبة عليها.`:`مفيش إستامبة عملية للمقاس ده، اشتغل بالمقاسات من الحيطة.`);
+ t.push(`ركّب البروفايل عنصر عنصر بنفس الترتيب، وراجع الأركان والتقاطعات مع الرسمة.`);
+ t.push(`الدرايفر ${V.drv.pick} وات (${M.wpm} وات/م). وصّل واختبر الإضاءة قبل التقفيل.`);return t};
+function ledXU(){const V=LS.V,M=V.M,k=LS.k,n=M.els.length;const r=ledR();const cur=k>0?k-1:null;
+ let h=LED.room(r,{M:M,k:k,hi:cur,nums:true});
+ h+=`<div class="stepper"><button class="btn2" data-l="prev" ${k<=0?"disabled":""}>‹ السابق</button><div class="cnt">${k==0?"الرسمة فاضية — اضغط التالي":`الجاري: ${k} من ${n}`}</div><button class="btn2 y2" data-l="next" ${k>=n?"disabled":""}>التالي ›</button></div>
+ <div class="two"><button class="btn2 y2" data-l="play">${LS.play?"⏸ وقّف":"▶ شغّل ترتيب الخطوط"}</button><button class="btn2" data-l="reset">↺ ابدأ من الأول</button></div>`;
+ if(cur!=null){const e=M.els[cur],s=V.st[cur],d=V.dsp[cur];
+  h+=`<div class="card" style="margin-top:8px"><div class="rr"><b>العنصر ${k}: ${e.closed?"شكل مقفول":e.v.length==2?"خط مستقيم":"خط مكسّر"}</b><span class="chip" style="color:${LCP[e.c]}">${LCN[e.c]}</span></div>
+  <div class="tbl"><div class="tr hd"><b>نقطة</b><span>من الشمال | من فوق</span><small>أقرب حيطتين</small></div>${d.verts.map((p,i)=>`<div class="tr"><b>${i+1}</b><span>${f1(p.x)} | ${f1(p.y)}</span><small>${f1(Math.min(p.x,M.room.W-p.x))} من ${p.x<=M.room.W-p.x?"الشمال":"اليمين"} / ${f1(Math.min(p.y,M.room.L-p.y))} من ${p.y<=M.room.L-p.y?"فوق":"تحت"}</small></div>`).join("")}</div>
+  <div class="tbl" style="margin-top:6px"><div class="tr hd"><b>ضلع</b><span>الطول | الميل عن الأفقي</span><small>قطع الطرفين</small></div>${d.segs.map((g,i)=>`<div class="tr"><b>${i+1}→${(i+1)%d.verts.length+1}</b><span>${f1(g.len)} سم | ${f1(g.ang)}°</span><small>${f1(g.cut[0])}° / ${f1(g.cut[1])}°</small></div>`).join("")}</div></div>`}
+ $("lxd").innerHTML=h}
+function ledNext(d){const n=LS.V.M.els.length;LS.k=Math.max(0,Math.min(n,LS.k+d));ledXU()}
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-l],button[data-g=ledg],button[data-g=ledx]");if(!b)return;const g=b.dataset.l||b.dataset.g;const j=cur>=0?S.jobs[cur]:null;
+ if(b.dataset.g=="ledg"||b.dataset.g=="ledx"){j.cur=+b.dataset.i;LS.roomIdx=+b.dataset.i;LS.tmp=null;LS.tab="all";(b.dataset.g=="ledg"?ledG:ledX)();return}
+ if(g=="bk"){ledStop();go("file")}
+ else if(g=="tab"){LS.tab=b.dataset.n;ledG()}
+ else if(g=="pick"){ledD(+b.dataset.n)}
+ else if(g=="gal"){LS.tmp=null;ledG()}
+ else if(g=="gx"||g=="x"){ledX()}
+ else if(g=="fit"){const r=ledR();const t=LS.tmp;const d=LED.get(t.n);const tt=LED.model(r,t);const W=LED.defW(r,d);const bb=LED.bbox(d);t.W=W;t.cx=Math.round(r.W/2-(bb[0]+bb[2])/2*W);t.cy=Math.round(r.L/2-(bb[1]+bb[3])/2*W);ledD(t.n)}
+ else if(g=="put"){ledPut()}
+ else if(g=="rm"){if(confirm("تشيل رسمة الليد من السقف؟")){delete ledR().led2;save();LS.tmp=null;ledG()}}
+ else if(g=="next"){ledNext(1)}
+ else if(g=="prev"){ledNext(-1)}
+ else if(g=="reset"){ledStop();LS.k=0;ledXU()}
+ else if(g=="play"){if(LS.play){ledStop();ledXU();return}if(LS.k>=LS.V.M.els.length)LS.k=0;LS.play=setInterval(()=>{if(LS.k>=LS.V.M.els.length){ledStop();ledXU();return}ledNext(1)},LS.V.M.els.length>20?250:900);ledNext(1)}
+});
+// ---------- LED sheets ----------
+function sheetLed(r){const out=[];setTH(THA);const V=LED.verify(r),M=V.M,j=JOB(),PW=2100,PH=2970,Mg=90,acc="#ffc324",ink="#0f172a",sub="#64748b";
+ const chips=[["العميل",j.client||"—"],["أبعاد الغرفة",r.W+" × "+r.L+" سم"],["عرض الرسمة",f1(M.W)+" سم"],["التاريخ",dateAr()]];
+ const mk=(title,sub2)=>frame(PW,PH,title,sub2,["رسمة ليد",M.n+" من "+LEDG.length],chips);
+ // page 1: drawing
+ let F=mk("رسمة الليد بروفايل",r.name+"  —  "+M.n+". "+M.name);let s=F.s;const top=F.top,bot=PH-640;const aw=PW-2*Mg,ah=bot-top;
+ s+=`<rect x="${Mg}" y="${top}" width="${aw}" height="${ah}" rx="30" fill="#fff" stroke="#cbd5e1" stroke-width="3" filter="url(#sh)"/>`;
+ const u=unit(r),pad=u*3.2,vw=r.W+2*pad,vh=r.L+2*pad;const sc=Math.min((aw-40)/vw,(ah-40)/vh);const dw=vw*sc,dh=vh*sc;
+ let inner=LED.room(r,{M:M,nums:true}).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"");
+ s+=`<svg x="${Mg+(aw-dw)/2}" y="${top+(ah-dh)/2}" width="${dw}" height="${dh}" viewBox="${-pad} ${-pad} ${vw} ${vh}">${inner}</svg>`;
+ const by=bot+30;s+=`<rect x="${Mg}" y="${by}" width="${aw}" height="${PH-by-215}" rx="26" fill="#f8fafc" stroke="#dbe3f0" stroke-width="3"/>`;
+ const L1=[`إجمالي الطول: ${f1(V.total/100)} م  —  ${V.pk.bars.length} عود ${M.bar} سم  —  ${V.pk.pieces} قطعة قص`,`الدرايفر: ${V.drv.pick} وات  (${M.wpm} وات/م + 25% احتياطي)`,`نقطة المركز: ${f1(M.cx)} سم من الشمال، ${f1(M.cy)} سم من فوق`,V.bd.ok?`الشكل داخل حدود السقف. أبعد نقطة: ${f1(V.bd.far)} سم من المركز`:`تنبيه: الشكل طالع برّه حدود السقف`,V.ok?`فحص: الخطوات بتبني نفس الشكل المرسوم (أقصى فرق ${(Math.max(V.A,V.dispErr)*10).toFixed(2)} مم)`:`فحص: في فرق بين الخطوات والرسمة`];
+ L1.forEach((t,i)=>{s+=txt(esc(t),PW-Mg-50,by+50+i*62,38,{a:"end",c:i==3&&!V.bd.ok?"#b91c1c":ink,w:i==0?800:600,dir:1})});
+ s+=txt("المقاسات من وش الحيطة قبل اللياسة — راجع الأبعاد على الطبيعة قبل التنفيذ",PW/2,PH-240,28,{c:sub,dir:1});
+ s+=sheetFoot(PW,PH,true)+"</svg>";out.push({svg:s,w:PW,h:PH});
+ // pages: element table
+ const rows=[];V.dsp.forEach((d,i)=>{const e=M.els[i];rows.push([i+1,LCN[e.c]+(e.closed?" مقفول":""),d.verts.map(p=>`(${f1(p.x)}، ${f1(p.y)})`).join(" ← "),d.segs.map(g=>f1(g.len)).join(" ، "),d.segs.map(g=>f1(g.ang)+"°").join(" ، ")])});
+ const per=36;for(let p0=0;p0<rows.length;p0+=per){const F2=mk("جدول التنفيذ — "+M.name,"النقط بالسم: من الشمال، من فوق"+(rows.length>per?`  (صفحة ${p0/per+1})`:""));let t=F2.s;let y=F2.top+40;
+  const cw=[.07,.12,.43,.2,.18];const bw=PW-2*Mg;const hdr=["عنصر","نوع","النقط (من الشمال، من فوق)","الأطوال سم","الميل"];
+  t+=`<rect x="${Mg}" y="${y-26}" width="${bw}" height="52" rx="12" fill="#07112b"/>`;let ac=0;hdr.forEach((hh,k)=>{t+=txt(hh,PW-Mg-(ac+cw[k]/2)*bw,y,26,{c:acc,w:700,dir:1});ac+=cw[k]});
+  rows.slice(p0,p0+per).forEach((q,ri)=>{y+=62;if(ri%2==0)t+=`<rect x="${Mg}" y="${y-30}" width="${bw}" height="60" rx="8" fill="#f1f5f9"/>`;let a2=0;q.forEach((v,k)=>{const fz=k==2?(String(v).length>70?17:String(v).length>46?21:24):24;t+=txt(esc(v),PW-Mg-(a2+cw[k]/2)*bw,y,Math.min(fz,k==3||k==4?(String(v).length>34?18:24):fz),{c:ink,w:k==0?800:500,dir:k==2||k==1?1:0});a2+=cw[k]})});
+  t+=sheetFoot(PW,PH,true)+"</svg>";out.push({svg:t,w:PW,h:PH})}
+ // cut list page(s): two columns of bars
+ {const F3=mk("جدول القص",`${V.pk.bars.length} عود ${M.bar} سم — ${V.pk.pieces} قطعة`);let t=F3.s;const bw=PW-2*Mg,cw=(bw-30)/2;const rowsPer=32;
+  V.pk.bars.slice(0,rowsPer*2).forEach((bb,i)=>{const col=Math.floor(i/rowsPer),row=i%rowsPer;const x1=PW-Mg-col*(cw+30),y=F3.top+60+row*66;t+=`<rect x="${x1-cw}" y="${y-30}" width="${cw}" height="60" rx="10" fill="${row%2?"#fff":"#f1f5f9"}" stroke="#e2e8f0"/>`+txt("عود "+(i+1),x1-18,y,26,{a:"end",c:"#c2410c",w:800,dir:1})+txt(esc(bb.cuts.map(c=>f1(c.len)+(c.piece?" ج"+c.piece.replace("/","من"):"")).join("  +  ")),x1-150,y,22,{a:"end",c:ink,w:600,dir:1})});
+  if(V.pk.bars.length>rowsPer*2)t+=txt("… و "+(V.pk.bars.length-rowsPer*2)+" عود تانيين في شاشة التنفيذ",PW/2,F3.top+60+rowsPer*66+10,26,{c:sub,dir:1});
+  t+=txt("القطع بالسم، والأرقام اللي بعد + هي قطع من نفس العود. الأطوال من نقطة لنقطة.",PW/2,PH-240,26,{c:sub,dir:1});
+  t+=sheetFoot(PW,PH,true)+"</svg>";out.push({svg:t,w:PW,h:PH})}
+ {const vis=V.cls.list.filter(LED.stencilVisible);const per2=12,bw=PW-2*Mg,cw2=(bw-60)/3;
+  for(let p0=0;p0<vis.length;p0+=per2){const F4=mk("الإستامبات",`${vis.length} إستامبة بمقاساتها`+(vis.length>per2?` (صفحة ${p0/per2+1})`:""));let t=F4.s;
+   vis.slice(p0,p0+per2).forEach((c,i)=>{const col=i%3,row=Math.floor(i/3);const ih=(cw2-20)*220/300;const x=Mg+(2-col)*(cw2+30),yy=F4.top+10+row*(ih+150);t+=`<rect x="${x}" y="${yy}" width="${cw2}" height="${ih+130}" rx="20" fill="#fff" stroke="#cbd5e1" stroke-width="3"/>`+`<svg x="${x+10}" y="${yy+10}" width="${cw2-20}" height="${ih}" viewBox="0 0 300 220">${LED.stencilSVG(c,M,V.st).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</svg>`+txt(esc(LED.stencilTitle(c)),x+cw2/2,yy+ih+34,21,{c:ink,w:800,dir:1})+txt(esc(LED.stencilTxt(c).slice(0,58)),x+cw2/2,yy+ih+84,17,{c:sub,dir:1})});
+   t+=sheetFoot(PW,PH,true)+"</svg>";out.push({svg:t,w:PW,h:PH})}}
+ setTH(THL);return out}
+
 // ---------- init ----------
 $("bUndo").onclick=undo;
 $("bExp").onclick=()=>{selId=null;linkMode=false;armed=null;draw();selUI();exportDocs()};
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b){view=b.dataset.v;if(view=="c")cat=0;else if(view=="w")cat=1;selId=null;linkMode=false;armed=null;draw();selUI()}const t=e.target.closest("button[data-g=tolist]");if(t){cur=cur;go("file")}});
 $("scr").style.setProperty("--lg","url("+LOGO+")");
 (async()=>{await load();hist=[];try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}go("list")})();
-window.__dbg={S:()=>S,R:R,JOB:JOB,go:go,sheetDoc:sheetDoc,layout:layout,buildDocs:buildDocs};
+window.__dbg={LED:LED,LEDG:LEDG,ledG:ledG,ledX:ledX,ledD:ledD,LS:()=>LS,ledXU:ledXU,sheetLed:sheetLed,S:()=>S,R:R,JOB:JOB,go:go,sheetDoc:sheetDoc,layout:layout,buildDocs:buildDocs};
 </script></body></html>
