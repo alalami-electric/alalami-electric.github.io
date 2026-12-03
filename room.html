@@ -757,12 +757,13 @@ function ledX(){ledStop();const r=ledR();if(!r.led2){ledG();return}const n=r.led
  h+=sec("المقاسات والنتايج",`<div class="res"><div><b>${f1(V.total/100*100)/100}</b><span>إجمالي الطول (م)</span></div><div><b>${pk.bars.length}</b><span>أعواد بروفايل ${M.bar} سم</span></div><div><b>${pk.pieces}</b><span>قطعة قص</span></div><div><b>${drv.pick}</b><span>وات درايفر</span></div></div>
  <div class="two"><div><label class="lb">طول العود (سم)</label><input class="in" id="lbar" inputmode="decimal" value="${M.bar}"></div><div><label class="lb">وات للمتر</label><input class="in" id="lwpm" inputmode="decimal" value="${M.wpm}"></div></div>
 `);
+ {const mt=V.total/100,pp=+r.led2.ppm||0,wk=+r.led2.work||0;h+=sec("السعر",`<div class="two"><div><label class="lb">سعر متر الليد (جنيه)</label><input class="in" id="lppm" inputmode="decimal" value="${pp||""}"></div><div><label class="lb">مصنعية الليد (جنيه)</label><input class="in" id="lwk" inputmode="decimal" value="${wk||""}"></div></div><div class="okb" style="margin-top:8px" id="lqt">${f1(mt)} متر × ${pp} = ${Math.round(mt*pp)} + مصنعية ${wk} = <b>${Math.round(mt*pp+wk)} جنيه</b></div>`)}
  h+=`<button class="btn2" style="width:100%;margin-top:12px;padding:14px" data-l="cut">📋 جدول قص البروفايل</button>`;
  const vis=V.cls.list.filter(LED.stencilVisible),hid=V.cls.list.filter(c=>!LED.stencilVisible(c));
  h+=sec("الإستامبات",(vis.length?`<div class="gal">${vis.map(c=>`<div class="sc">${LED.stencilSVG(c,M,V.st)}<b>${LED.stencilTitle(c)}</b><small>${LED.stencilTxt(c)}</small></div>`).join("")}</div>`:""));
  h+=`<button class="btn2 y2" style="width:100%;margin-top:14px;padding:14px" data-g="exp">📄 اطبع ورقة الليد (PDF)</button><div style="height:90px"></div></div>`;
  scr(h);ledXU();
- $("lbar").onchange=()=>{r.led2.bar=Math.max(60,+$("lbar").value||200);save();ledX()};$("lwpm").onchange=()=>{r.led2.wpm=Math.max(1,+$("lwpm").value||10);save();ledX()}}
+ $("lppm").onchange=()=>{r.led2.ppm=Math.max(0,+$("lppm").value||0);save();ledX()};$("lwk").onchange=()=>{r.led2.work=Math.max(0,+$("lwk").value||0);save();ledX()};$("lbar").onchange=()=>{r.led2.bar=Math.max(60,+$("lbar").value||200);save();ledX()};$("lwpm").onchange=()=>{r.led2.wpm=Math.max(1,+$("lwpm").value||10);save();ledX()}}
 LED.guide=V=>{const M=V.M,r=M.room,bd=V.bd;const t=[];
  t.push(`راجع أبعاد ${SN(M.n)} على الطبيعة: ${r.W} × ${r.L} سم، والمقاسات من وش الحيطة قبل اللياسة. الرسمة عرضها ${f1(M.W)} سم.`);
  t.push(`علّم نقطة المركز: ${f1(M.cx)} سم من ${isW(M.n)?"يسار الحيطة":"الحيطة الشمال"} و ${f1(M.cy)} سم من ${YN(M.n)}.`);
@@ -845,6 +846,11 @@ function sheetLed(r){const out=[];setTH(THA);const V=LED.verify(r),M=V.M,j=JOB()
   for(let p0=0;p0<vis.length;p0+=per2){const F4=mk("الإستامبات",`${vis.length} إستامبة بمقاساتها`+(vis.length>per2?` (صفحة ${p0/per2+1})`:""));let t=F4.s;
    vis.slice(p0,p0+per2).forEach((c,i)=>{const col=i%3,row=Math.floor(i/3);const ih=(cw2-20)*220/300;const x=Mg+(2-col)*(cw2+30),yy=F4.top+10+row*(ih+150);t+=`<rect x="${x}" y="${yy}" width="${cw2}" height="${ih+130}" rx="20" fill="#fff" stroke="#cbd5e1" stroke-width="3"/>`+`<svg x="${x+10}" y="${yy+10}" width="${cw2-20}" height="${ih}" viewBox="0 0 300 220">${LED.stencilSVG(c,M,V.st).replace(/^<svg[^>]*>/,"").replace(/<\/svg>$/,"")}</svg>`+txt(esc(LED.stencilTitle(c)),x+cw2/2,yy+ih+34,21,{c:ink,w:800,dir:1})+txt(esc(LED.stencilTxt(c).slice(0,58)),x+cw2/2,yy+ih+84,17,{c:sub,dir:1})});
    t+=sheetFoot(PW,PH,true)+"</svg>";out.push({svg:t,w:PW,h:PH})}}
+
+ if(+r.led2.ppm>0||+r.led2.work>0){const pp=+r.led2.ppm||0,wk=+r.led2.work||0,mt=V.total/100,F5=mk("عرض سعر الليد",M.n+". "+M.name);let t=F5.s;let y=F5.top+80;const bw=PW-2*Mg;
+  const row=(a,b2,bold)=>{t+=`<rect x="${Mg}" y="${y-48}" width="${bw}" height="110" rx="20" fill="${bold?"#fff7d6":"#f1f5f9"}" stroke="${bold?"#ffc324":"#e2e8f0"}" stroke-width="3"/>`+txt(esc(a),PW-Mg-40,y+8,40,{a:"end",c:ink,w:bold?800:600,dir:1})+txt(esc(b2),Mg+40,y+8,44,{a:"start",c:bold?"#92400e":ink,w:800,dir:1});y+=140};
+  row("إجمالي طول الليد",f1(mt)+" متر");row("سعر المتر",pp+" جنيه");row("تكلفة الليد (الطول × سعر المتر)",Math.round(mt*pp)+" جنيه");row("مصنعية الليد",wk+" جنيه");y+=20;row("الإجمالي",Math.round(mt*pp+wk)+" جنيه",1);
+  t+=sheetFoot(PW,PH,true)+"</svg>";out.push({svg:t,w:PW,h:PH})}
  setTH(THL);return out}
 
 // ---------- photo -> design (runs on the phone, no internet) ----------
