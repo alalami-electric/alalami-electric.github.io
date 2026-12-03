@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#07112b"><title>مصمم النقاط والمفاتيح - العالمي للكهرباء</title>
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#07112b"><title>مصمم النقاط والمفاتيح - العالمي للكهرباء</title>
 <style>
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -755,7 +755,7 @@ function ledX(){ledStop();const r=ledR();if(!r.led2){ledG();return}const n=r.led
  h+=sec("المقاسات والنتايج",`<div class="res"><div><b>${f1(V.total/100*100)/100}</b><span>إجمالي الطول (م)</span></div><div><b>${pk.bars.length}</b><span>أعواد بروفايل ${M.bar} سم</span></div><div><b>${pk.pieces}</b><span>قطعة قص</span></div><div><b>${drv.pick}</b><span>وات درايفر</span></div></div>
  <div class="two"><div><label class="lb">طول العود (سم)</label><input class="in" id="lbar" inputmode="decimal" value="${M.bar}"></div><div><label class="lb">وات للمتر</label><input class="in" id="lwpm" inputmode="decimal" value="${M.wpm}"></div></div>
 `);
- h+=sec("جدول قص البروفايل (بعد التعليم)",`<div class="tbl">${pk.bars.map((b,i)=>`<div class="tr"><b>عود ${i+1}</b><span>${b.cuts.map(c=>`${f1(c.len)}${c.piece?" ("+c.piece+")":""} [عنصر ${c.e+1}]`).join(" + ")}</span><small>فاضل ${f1(b.free+M.kerf)}</small></div>`).join("")}</div>`);
+ h+=`<button class="btn2" style="width:100%;margin-top:12px;padding:14px" data-l="cut">📋 جدول قص البروفايل</button>`;
  const vis=V.cls.list.filter(LED.stencilVisible),hid=V.cls.list.filter(c=>!LED.stencilVisible(c));
  h+=sec("الإستامبات",(vis.length?`<div class="gal">${vis.map(c=>`<div class="sc">${LED.stencilSVG(c,M,V.st)}<b>${LED.stencilTitle(c)}</b><small>${LED.stencilTxt(c)}</small></div>`).join("")}</div>`:""));
  h+=`<button class="btn2 y2" style="width:100%;margin-top:14px;padding:14px" data-g="exp">📄 اطبع ورقة الليد (PDF)</button><div style="height:90px"></div></div>`;
@@ -783,6 +783,8 @@ function ledXU(){const V=LS.V,M=V.M,k=LS.k,MK=V.mk,S=MK.S,n=S.length;const r=led
   let st="";if(cur.e>=0){const c=V.cls.list.find(c=>c.idx&&c.idx.includes(cur.e)&&LED.stencilVisible(c));st=c?`<div class="sc" style="margin-top:8px">${LED.stencilSVG(c,M,V.st)}<b>${LED.stencilTitle(c)}</b></div>`:`<div class="tr" style="margin-top:6px"><b>إستامبة</b><span>مفيش — مسطرة وخيط</span></div>`}
   h+=`<div class="tbl" style="margin-top:8px">${rows}</div>${st}`}
  $("lxd").innerHTML=h;const sl=$("lsl");if(sl)sl.oninput=()=>{LS.k=+sl.value;ledStop();ledXU()}}
+function ledCut(){const r=ledR(),V=LED.verify(r),M=V.M,pk=V.pk;
+ scr(`<div class="top"><button class="ib" data-l="x">‹</button><h1>جدول قص البروفايل</h1></div><div class="body"><div class="tbl">${pk.bars.map((b,i)=>`<div class="tr"><b>عود ${i+1}</b><span>${b.cuts.map(c=>`${f1(c.len)}${c.piece?" ("+c.piece+")":""} [عنصر ${c.e+1}]`).join(" + ")}</span><small>فاضل ${f1(b.free+M.kerf)}</small></div>`).join("")}</div><div style="height:90px"></div></div>`)}
 function ledNext(d){const n=LS.V.mk.S.length;LS.k=Math.max(0,Math.min(n,LS.k+d));ledXU()}
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-l],button[data-g=ledg],button[data-g=ledx]");if(!b)return;const g=b.dataset.l||b.dataset.g;const j=cur>=0?S.jobs[cur]:null;
  if(b.dataset.g=="ledg"||b.dataset.g=="ledx"){j.cur=+b.dataset.i;LS.roomIdx=+b.dataset.i;LS.tmp=null;LS.tab="all";(b.dataset.g=="ledg"?ledG:ledX)();return}
@@ -794,6 +796,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button[data-l],b
  else if(g=="fit"){const r=ledR();const t=LS.tmp;const d=LED.get(t.n);const tt=LED.model(r,t);const W=LED.defW(r,d);const bb=LED.bbox(d);t.W=W;t.cx=Math.round(r.W/2-(bb[0]+bb[2])/2*W);t.cy=Math.round(r.L/2-(bb[1]+bb[3])/2*W);ledD(t.n)}
  else if(g=="put"){ledPut()}
  else if(g=="rm"){if(confirm("تشيل رسمة الليد من السقف؟")){delete ledR().led2;save();LS.tmp=null;ledG()}}
+ else if(g=="cut"){ledCut()}
  else if(g=="next"){ledNext(1)}
  else if(g=="prev"){ledNext(-1)}
  else if(g=="reset"){ledStop();LS.k=0;ledXU()}
