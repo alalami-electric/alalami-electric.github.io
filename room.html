@@ -514,7 +514,7 @@ function applySuggest(){const r=R();const old=r.items.filter(i=>["spot","chand",
  r.W=SG.W;r.L=SG.L;r.items.forEach(i=>{if(TY[i.t].g=="w")clampP(r,i);else{i.x=Math.min(i.x,r.W);i.y=Math.min(i.y,r.L)}});
  layout(SG.n,SG.W,SG.L,SG.k).forEach(i=>r.items.push(Object.assign({id:uid(),h:0},i)));r.want=SG.n;save();go("edit");view="all";cat=0;draw()}
 // settings / backup
-function setDlg(){md(`<h2>الإعدادات</h2><label>اسم الشركة (أسفل الورق)</label><input id="sb" value="${esc(S.set.biz)}"><label>اسمك (أسفل الورق)</label><input id="so" value="${esc(S.set.owner)}"><label>رقم التليفون (أسفل الورق)</label><input id="sp" inputmode="tel" value="${esc(S.set.phone)}"><div class="btns"><button class="y" id="ssv">حفظ</button></div><h2 style="margin-top:20px">نسخة احتياطية</h2><p style="font-size:13px;color:#cfd8f5;line-height:1.7">اعمل نسخة احتياطية من كل الملفات والصور، واحتفظ بها. لو مسحت بيانات المتصفح أو غيرت الموبايل ترجّعها من هنا.</p><div class="btns"><button id="sbk">⬇ احفظ نسخة احتياطية</button><button id="srs">⬆ استرجع نسخة</button></div><input type="file" id="srf" accept=".json,application/json" hidden><div class="btns"><button id="mx">إغلاق</button></div>`);
+function setDlg(){md(`<h2>الإعدادات</h2><label>اسم الشركة (أسفل الورق)</label><input id="sb" value="${esc(S.set.biz)}"><label>اسمك (أسفل الورق)</label><input id="so" value="${esc(S.set.owner)}"><label>رقم التليفون (أسفل الورق)</label><input id="sp" inputmode="tel" value="${esc(S.set.phone)}"><div class="btns"><button class="y" id="ssv">حفظ</button></div><h2 style="margin-top:20px">نسخة احتياطية</h2><p style="font-size:13px;color:#cfd8f5;line-height:1.7">اعمل نسخة احتياطية من كل الملفات والصور، واحتفظ بها. لو مسحت بيانات المتصفح أو غيرت الموبايل ترجّعها من هنا.</p><div class="btns"><button id="sbk">⬇ احفظ نسخة احتياطية</button><button id="srs">⬆ استرجع نسخة</button></div><input type="file" id="srf" accept=".json,application/json" hidden><p style="font-size:12px;color:#9fb0e6;margin-top:12px;text-align:center">Alalami Design • الإصدار 1.7</p><div class="btns"><button id="mx">إغلاق</button></div>`);
  $("mx").onclick=mclose;$("ssv").onclick=()=>{S.set.biz=$("sb").value.trim()||DEFSET.biz;S.set.owner=$("so").value.trim()||DEFSET.owner;S.set.phone=$("sp").value.trim();save();mclose()};
  $("sbk").onclick=async()=>{await saveNow();const d=new Date();dl("alalami-room-backup-"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+".json",new Blob([JSON.stringify(S)],{type:"application/json"}))};
  $("srs").onclick=()=>$("srf").click();
@@ -749,14 +749,23 @@ function ledDPrev(){const r=ledR(),t=LS.tmp,n=t.n;const M=LED.model(r,t);const b
  $("ldm").innerHTML=b.ok?`<div class="okb">الشكل داخل حدود ${SN(n)}. أبعد نقطة: ${f1(b.far)} سم من المركز</div>`:`<div class="erb">الشكل طالع برّه ${SN(n)} (${b.out.length} نقطة). صغّر العرض أو حرّك المركز</div>`}
 function ledPut(){const r=ledR(),t=LS.tmp;const M=LED.model(r,t);if(!LED.bounds(M).ok&&!confirm("الرسمة طالعة برّه حدود "+SN(t.n)+". تحطها برضو؟"))return;r.led2=Object.assign({bar:200,kerf:.3,wpm:10},r.led2||{},t);LS.k=0;save();ledX()}
 function ledX(){ledStop();const r=ledR();if(!r.led2){ledG();return}const n=r.led2.n;LS.k=0;
+ const V=LED.verify(r);LS.V=V;const M=V.M;
+ scr(`<div class="top"><button class="ib" data-l="bk">‹</button><h1>تنفيذ الليد: ${n}. ${M.name}</h1><button class="ib" data-l="gal">🔁 غيّر الرسمة</button></div><div class="body"><div class="two" id="lrs"><div><label class="lb" style="margin-top:2px">عرض الغرفة (سم)</label><input class="in" id="lrw" inputmode="decimal" value="${r.W}"></div><div><label class="lb" style="margin-top:2px">طول الغرفة (سم)</label><input class="in" id="lrl" inputmode="decimal" value="${r.L}"></div></div><div id="lxb"></div></div>`);
+ const rsz=fin=>{const w=+$("lrw").value,l=+$("lrl").value;if(!fin&&(!(w>=100)||!(l>=100)))return;const W=Math.max(100,Math.min(3000,w||r.W)),L=Math.max(100,Math.min(3000,l||r.L));
+  if(W!=r.W||L!=r.L){r.W=W;r.L=L;const dd=LED.get(r.led2.n),bb=LED.bbox(dd),nw=LED.defW(r,dd);r.led2.W=nw;r.led2.cx=Math.round(W/2-(bb[0]+bb[2])/2*nw);r.led2.cy=Math.round(L/2-(bb[1]+bb[3])/2*nw)}
+  if(fin){$("lrw").value=r.W;$("lrl").value=r.L;r.items.forEach(i=>{if(TY[i.t].g=="c"){i.x=Math.min(i.x,r.W);i.y=Math.min(i.y,r.L)}else if(typeof clampP=="function")clampP(r,i)})}
+  save();const k=LS.k;ledStop();ledXB();LS.k=Math.min(k,LS.V.mk.S.length);ledXU()};
+ $("lrw").oninput=$("lrl").oninput=()=>rsz(false);$("lrw").onchange=$("lrl").onchange=()=>rsz(true);
+ ledXB()}
+function ledXB(){const r=ledR();const n=r.led2.n;LS.k=0;
  const V=LED.verify(r);LS.V=V;const M=V.M,bd=V.bd,pk=V.pk,drv=V.drv;
  const sec=(t,h)=>`<div class="sec">${t}</div>${h}`;
- let h=`<div class="top"><button class="ib" data-l="bk">‹</button><h1>تنفيذ الليد: ${n}. ${M.name}</h1><button class="ib" data-l="gal">🔁 غيّر الرسمة</button></div><div class="body">`;
+ let h="";
  h+=sec(`خطوات التعليم على ${SN(n)} (نقطة نقطة)`,`<div id="lxd"></div>`);
  h+=ledPhotoSec(r);
  h+=bd.ok?"":`<div class="erb" style="margin-top:8px">الشكل طالع برّه حدود ${SN(n)} (${bd.out.length} نقطة)</div>`;
  h+=`<div class="${V.ok?"okb":"erb"}" id="lxchk" style="margin-top:6px">${V.ok?`✔ ${V.mk.S.length} خطوة = نفس الرسمة`:`✖ في فرق بين الخطوات والرسمة`}</div>`;
- h+=sec("المقاسات والنتايج",`<div class="res"><div><b>${f1(V.total/100*100)/100}</b><span>إجمالي الطول (م)</span></div><div><b>${pk.bars.length}</b><span>أعواد بروفايل ${M.bar} سم</span></div><div><b>${pk.pieces}</b><span>قطعة قص</span></div><div><b>${drv.pick}</b><span>وات درايفر</span></div></div>
+ h+=sec("المقاسات والنتايج",`<div class="res"><div><b>${f1(V.total/100)}</b><span>إجمالي الطول (م)</span></div><div><b>${pk.bars.length}</b><span>أعواد بروفايل ${M.bar} سم</span></div><div><b>${pk.pieces}</b><span>قطعة قص</span></div><div><b>${drv.pick}</b><span>وات درايفر</span></div></div>
  <div class="two"><div><label class="lb">طول العود (سم)</label><input class="in" id="lbar" inputmode="decimal" value="${M.bar}"></div><div><label class="lb">وات للمتر</label><input class="in" id="lwpm" inputmode="decimal" value="${M.wpm}"></div></div>
 `);
  h+=sec("الخامات المطلوبة (كميات)",`<div class="tbl"><div class="tr"><b>بروفايل</b><span>${pk.bars.length} عود × ${M.bar} سم</span><small>${pk.pieces} قطعة قص</small></div><div class="tr"><b>شريط ليد</b><span>${Math.ceil(V.total/100*1.1)} متر</span><small>${f1(V.total/100)} م + 10% احتياطي</small></div><div class="tr"><b>درايفر</b><span>${drv.pick} وات</span><small>${M.wpm} وات/م + 25%</small></div></div>`);
@@ -764,8 +773,8 @@ function ledX(){ledStop();const r=ledR();if(!r.led2){ledG();return}const n=r.led
  h+=`<button class="btn2" style="width:100%;margin-top:12px;padding:14px" data-l="cut">📋 جدول قص البروفايل</button>`;
  const vis=V.cls.list.filter(LED.stencilVisible),hid=V.cls.list.filter(c=>!LED.stencilVisible(c));
  h+=sec("الإستامبات",(vis.length?`<div class="gal">${vis.map(c=>`<div class="sc">${LED.stencilSVG(c,M,V.st)}<b>${LED.stencilTitle(c)}</b><small>${LED.stencilTxt(c)}</small></div>`).join("")}</div>`:""));
- h+=`<button class="btn2 y2" style="width:100%;margin-top:14px;padding:14px" data-g="exp">📄 اطبع ورقة الليد (PDF)</button><div style="height:90px"></div></div>`;
- scr(h);ledXU();
+ h+=`<button class="btn2 y2" style="width:100%;margin-top:14px;padding:14px" data-g="exp">📄 اطبع ورقة الليد (PDF)</button><div style="height:90px"></div>`;
+ $("lxb").innerHTML=h;ledXU();
  $("lppm").onchange=()=>{r.led2.ppm=Math.max(0,+$("lppm").value||0);save();ledX()};$("lwk").onchange=()=>{r.led2.work=Math.max(0,+$("lwk").value||0);save();ledX()};$("lbar").onchange=()=>{r.led2.bar=Math.max(60,+$("lbar").value||200);save();ledX()};$("lwpm").onchange=()=>{r.led2.wpm=Math.max(1,+$("lwpm").value||10);save();ledX()}}
 LED.guide=V=>{const M=V.M,r=M.room,bd=V.bd;const t=[];
  t.push(`راجع أبعاد ${SN(M.n)} على الطبيعة: ${r.W} × ${r.L} سم، والمقاسات من وش الحيطة قبل اللياسة. الرسمة عرضها ${f1(M.W)} سم.`);
