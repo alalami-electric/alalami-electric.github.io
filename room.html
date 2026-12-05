@@ -514,7 +514,7 @@ function applySuggest(){const r=R();const old=r.items.filter(i=>["spot","chand",
  r.W=SG.W;r.L=SG.L;r.items.forEach(i=>{if(TY[i.t].g=="w")clampP(r,i);else{i.x=Math.min(i.x,r.W);i.y=Math.min(i.y,r.L)}});
  layout(SG.n,SG.W,SG.L,SG.k).forEach(i=>r.items.push(Object.assign({id:uid(),h:0},i)));r.want=SG.n;save();go("edit");view="all";cat=0;draw()}
 // settings / backup
-function setDlg(){md(`<h2>الإعدادات</h2><label>اسم الشركة (أسفل الورق)</label><input id="sb" value="${esc(S.set.biz)}"><label>اسمك (أسفل الورق)</label><input id="so" value="${esc(S.set.owner)}"><label>رقم التليفون (أسفل الورق)</label><input id="sp" inputmode="tel" value="${esc(S.set.phone)}"><div class="btns"><button class="y" id="ssv">حفظ</button></div><h2 style="margin-top:20px">نسخة احتياطية</h2><p style="font-size:13px;color:#cfd8f5;line-height:1.7">اعمل نسخة احتياطية من كل الملفات والصور، واحتفظ بها. لو مسحت بيانات المتصفح أو غيرت الموبايل ترجّعها من هنا.</p><div class="btns"><button id="sbk">⬇ احفظ نسخة احتياطية</button><button id="srs">⬆ استرجع نسخة</button></div><input type="file" id="srf" accept=".json,application/json" hidden><p style="font-size:12px;color:#9fb0e6;margin-top:12px;text-align:center">Alalami Design • الإصدار 1.7</p><div class="btns"><button id="mx">إغلاق</button></div>`);
+function setDlg(){md(`<h2>الإعدادات</h2><label>اسم الشركة (أسفل الورق)</label><input id="sb" value="${esc(S.set.biz)}"><label>اسمك (أسفل الورق)</label><input id="so" value="${esc(S.set.owner)}"><label>رقم التليفون (أسفل الورق)</label><input id="sp" inputmode="tel" value="${esc(S.set.phone)}"><div class="btns"><button class="y" id="ssv">حفظ</button></div><h2 style="margin-top:20px">نسخة احتياطية</h2><p style="font-size:13px;color:#cfd8f5;line-height:1.7">اعمل نسخة احتياطية من كل الملفات والصور، واحتفظ بها. لو مسحت بيانات المتصفح أو غيرت الموبايل ترجّعها من هنا.</p><div class="btns"><button id="sbk">⬇ احفظ نسخة احتياطية</button><button id="srs">⬆ استرجع نسخة</button></div><input type="file" id="srf" accept=".json,application/json" hidden><p style="font-size:12px;color:#9fb0e6;margin-top:12px;text-align:center">Alalami Design • الإصدار 1.8</p><div class="btns"><button id="mx">إغلاق</button></div>`);
  $("mx").onclick=mclose;$("ssv").onclick=()=>{S.set.biz=$("sb").value.trim()||DEFSET.biz;S.set.owner=$("so").value.trim()||DEFSET.owner;S.set.phone=$("sp").value.trim();save();mclose()};
  $("sbk").onclick=async()=>{await saveNow();const d=new Date();dl("alalami-room-backup-"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+".json",new Blob([JSON.stringify(S)],{type:"application/json"}))};
  $("srs").onclick=()=>$("srf").click();
@@ -678,6 +678,7 @@ LED.lineSVG=(e,u,o)=>{o=o||{};const P=LCP[e.c]||LCP.w;const pts=e.v.map(p=>p[0]+
 LED.dotsSVG=(M,u)=>(M.dots||[]).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${u*.9}" fill="#0f172a"/>`).join("");
 LED.draw=(r,u)=>{const M=LED.model(r);if(!M)return"";return `<g pointer-events="none">${M.els.map(e=>LED.lineSVG(e,u)).join("")}${LED.dotsSVG(M,u)}<circle cx="${M.cx}" cy="${M.cy}" r="${u*.35}" fill="#0f172a"/></g>`};
 LED.room=(r,o)=>{o=o||{};const M=o.M||LED.model(r);const u=unit(r),W=r.W,L=r.L,pad=u*3.2;const k=o.k==null?M.els.length:o.k;
+ const ET=(kind,t,x,y,sz,oo)=>{if(!o.edit)return txt(t,x,y,sz,oo);const rot=oo.r||0;const o2=Object.assign({},oo);delete o2.r;const w=String(t).length*sz*.62+sz*1.1,h=sz*1.75;return `<g data-ed="${kind}" ${rot?`transform="rotate(${rot} ${x} ${y})"`:""} style="cursor:pointer"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="#fff" fill-opacity=".93" stroke="${oo.c}" stroke-width="${u*.09}"/>${txt(t,x,y,sz,o2)}</g>`};
  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} ${-pad} ${W+2*pad} ${L+2*pad}" ${o.id?`id="${o.id}"`:""} style="width:100%;display:block;background:#f4f1ea;border-radius:12px" font-family="${FONT}">`;
  s+=`<rect x="0" y="0" width="${W}" height="${L}" fill="#fff"/>`;let g="";for(let x=50;x<W;x+=50)g+=`M${x} 0V${L}`;for(let y=50;y<L;y+=50)g+=`M0 ${y}H${W}`;s+=`<path d="${g}" stroke="#e3ddd0" stroke-width="${u*.05}"/>`;
  s+=`<rect x="0" y="0" width="${W}" height="${L}" fill="none" stroke="#1e293b" stroke-width="${u*.5}"/>`;
@@ -688,8 +689,8 @@ LED.room=(r,o)=>{o=o||{};const M=o.M||LED.model(r);const u=unit(r),W=r.W,L=r.L,p
   S.forEach((t,i)=>{if(i>=k)return;if(t.kind=="ln"){s+=seg(t.c,t.a,t.p,i==k-1);}else if(t.kind=="dot")s+=`<circle cx="${t.p[0]}" cy="${t.p[1]}" r="${u*.9}" fill="#0f172a"/>`});
   S.forEach((t,i)=>{if(i>=k||t.kind=="dot"||many)return;if(t.isNew&&i<k-1){s+=`<circle cx="${t.p[0]}" cy="${t.p[1]}" r="${u*.3}" fill="#0f172a"/>`+txt(t.pid+1,t.p[0]+u*.75,t.p[1]-u*.7,u*.55,{c:"#334155",w:700})}});
   if(cur){const p=cur.p,nx=p[0]<=W-p[0]?0:W,ny=p[1]<=L-p[1]?0:L;
-   s+=`<path d="M${nx} ${p[1]}H${p[0]}M${p[0]} ${ny}V${p[1]}" stroke="#2563eb" stroke-width="${u*.11}" stroke-dasharray="${u*.35} ${u*.25}"/>`+txt(f1(Math.abs(p[0]-nx)),(nx+p[0])/2,p[1]-u*.8,u*.8,{c:"#1d4ed8",w:800})+txt(f1(Math.abs(p[1]-ny)),p[0]+u*.8,(ny+p[1])/2,u*.8,{c:"#1d4ed8",w:800,r:-90});
-   if(cur.kind=="ln"){s+=`<circle cx="${cur.a[0]}" cy="${cur.a[1]}" r="${u*.55}" fill="#2563eb" stroke="#fff" stroke-width="${u*.1}"/>`+txt(cur.from+1,cur.a[0],cur.a[1],u*.6,{c:"#fff",w:800});const mx=(cur.a[0]+p[0])/2,my=(cur.a[1]+p[1])/2;s+=txt(f1(cur.len),mx+u*.9,my-u*.9,u*.8,{c:"#b91c1c",w:800})}
+   s+=`<path d="M${nx} ${p[1]}H${p[0]}M${p[0]} ${ny}V${p[1]}" stroke="#2563eb" stroke-width="${u*.11}" stroke-dasharray="${u*.35} ${u*.25}"/>`+ET("dx",f1(Math.abs(p[0]-nx)),(nx+p[0])/2,p[1]-u*.8,u*.8,{c:"#1d4ed8",w:800})+ET("dy",f1(Math.abs(p[1]-ny)),p[0]+u*.8,(ny+p[1])/2,u*.8,{c:"#1d4ed8",w:800,r:-90});
+   if(cur.kind=="ln"){s+=`<circle cx="${cur.a[0]}" cy="${cur.a[1]}" r="${u*.55}" fill="#2563eb" stroke="#fff" stroke-width="${u*.1}"/>`+txt(cur.from+1,cur.a[0],cur.a[1],u*.6,{c:"#fff",w:800});const mx=(cur.a[0]+p[0])/2,my=(cur.a[1]+p[1])/2;s+=ET("len",f1(cur.len),mx+u*.9,my-u*.9,u*.8,{c:"#b91c1c",w:800})}
    if(cur.kind=="dot")s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${u*.9}" fill="#dc2626" stroke="#fff" stroke-width="${u*.12}"/>`;else s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${u*.65}" fill="#dc2626" stroke="#fff" stroke-width="${u*.12}"/>`+txt(cur.pid+1,p[0],p[1],u*.7,{c:"#fff",w:800})}
  }else{M.els.forEach((e,i)=>{if(i<k&&!(o.hi!=null&&i==o.hi))s+=LED.lineSVG(e,u)});s+=LED.dotsSVG(M,u)}
  if(!o.mk)
@@ -698,7 +699,7 @@ LED.room=(r,o)=>{o=o||{};const M=o.M||LED.model(r);const u=unit(r),W=r.W,L=r.L,p
   if(e.v.length<=9)e.v.forEach((p,j)=>{const nx=p[0]<=W-p[0]?0:W,ny=p[1]<=L-p[1]?0:L;s+=`<path d="M${nx} ${p[1]}H${p[0]}M${p[0]} ${ny}V${p[1]}" stroke="#2563eb" stroke-width="${u*.09}" stroke-dasharray="${u*.35} ${u*.25}"/>`+txt(f1(Math.abs(p[0]-nx)),(nx+p[0])/2,p[1]-u*.65,u*.62,{c:"#1d4ed8",w:700})+txt(f1(Math.abs(p[1]-ny)),p[0]+u*.65,(ny+p[1])/2,u*.62,{c:"#1d4ed8",w:700,r:-90})});
   e.v.forEach((p,j)=>{s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${u*.55}" fill="#dc2626" stroke="#fff" stroke-width="${u*.1}"/>`+txt(j+1,p[0],p[1],u*.62,{c:"#fff",w:800})})}
  if(o.nums){M.els.forEach((e,i)=>{if(i<k){const p=e.v[0];s+=`<circle cx="${p[0]}" cy="${p[1]}" r="${u*.7}" fill="#0f172a"/>`+txt(i+1,p[0],p[1],u*.7,{c:"#fff",w:800})}})}
- s+=txt(W+" سم",W/2,L+pad*.55,u*.9,{c:"#0f172a",w:700})+txt(L+" سم",W+pad*.55,L/2,u*.9,{c:"#0f172a",w:700,r:90});
+ s+=ET("rw",W+" سم",W/2,L+pad*.55,u*.9,{c:"#0f172a",w:700})+ET("rl",L+" سم",W+pad*.55,L/2,u*.9,{c:"#0f172a",w:700,r:90});
  return s+"</svg>"};
 LED.thumb=d=>{const bb=LED.bbox(d),pd=.04;let x0=Math.min(-.5,bb[0]-pd),y0=Math.min(-.667,bb[1]-pd),x1=Math.max(.5,bb[2]+pd),y1=Math.max(.667,bb[3]+pd);let s=`<svg viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" preserveAspectRatio="xMidYMid meet">`;d.el.forEach(e=>{const p=[];for(let i=0;i<e[2].length;i+=2)p.push(e[2][i]+","+e[2][i+1]*4/3);const tg=e[1]?"polygon":"polyline",c=LCP[e[0]];s+=`<${tg} points="${p.join(" ")}" fill="none" stroke="${c}" stroke-width="${(d.el.length>30?.007:.014)*Math.max(1,(LED.bbox(d)[3]-LED.bbox(d)[1])/1.3)}" stroke-linejoin="miter"/>`});return s+`</svg>`};
 LED.stencilSVG=(c,M,st)=>{ // returns svg string for a stencil card
@@ -786,15 +787,39 @@ LED.guide=V=>{const M=V.M,r=M.room,bd=V.bd;const t=[];
  const st=V.cls.list.filter(LED.stencilVisible).length;t.push(st?`استعمل الإستامبات (${st}) للأشكال المتكررة وراجع المقاسات المكتوبة عليها.`:`مفيش إستامبة عملية للمقاس ده، اشتغل بالمقاسات من الحيطة.`);
  t.push(`ركّب البروفايل عنصر عنصر بنفس الترتيب، وراجع الأركان والتقاطعات مع الرسمة.`);
  t.push(`الدرايفر ${V.drv.pick} وات (${M.wpm} وات/م). وصّل واختبر الإضاءة قبل التقفيل.`);return t};
+function ledRefresh(){const k=LS.k;ledStop();ledXB();LS.k=Math.min(k,LS.V.mk.S.length);ledXU()}
+function ledSegLen(r,L2,cur){const M=LED.model(r,L2);const v=M.els[cur.e].v,n=v.length;const a=cur.close?v[n-1]:v[cur.j-1],b=cur.close?v[0]:v[cur.j];return r1(Math.hypot(b[0]-a[0],b[1]-a[1]))}
+function ledEdCalc(kind,val){const r=ledR(),V=LS.V,k=LS.k,cur=k>0?V.mk.S[k-1]:null;const L2=r.led2;
+ if(kind=="len"){const t=r1(val);const w0=L2.W*val/cur.len;let best=null;for(const [ox,oy] of [[0,0],[.03,0],[0,.03],[.03,.03],[.06,0],[0,.06],[.06,.06],[-.03,0],[0,-.03],[-.03,-.03],[.03,-.03],[-.03,.03],[-.06,0],[0,-.06],[-.06,-.06],[.06,-.06],[-.06,.06]]){for(let i=0;i<=600&&!best;i++)for(const sg of i?[1,-1]:[1]){const w=w0*(1+sg*i*1e-5);const c=Object.assign({},L2,{W:w,cx:L2.cx+ox,cy:L2.cy+oy});if(ledSegLen(r,c,cur)==t){best=c;break}}if(best)break}return best||Object.assign({},L2,{W:w0})}
+ if(kind=="dx"||kind=="dy"){const X=kind=="dx",D=X?r.W:r.L,pos=X?cur.p[0]:cur.p[1],near=pos<=D-pos,d=X?cur.w.x:cur.w.y;const key=X?"cx":"cy";const ptOf=M=>cur.kind=="dot"?M.dots[cur.di-1]:cur.kind=="ln"?(cur.close?M.els[cur.e].v[0]:M.els[cur.e].v[cur.j]):M.els[cur.e].v[0];
+  let c=Object.assign({},L2);c[key]=L2[key]+(near?1:-1)*(val-d);
+  for(let i=0;i<4;i++){const pp=ptOf(LED.model(r,c));const np=X?pp[0]:pp[1];const nd=r1(near?np:D-np);if(nd==r1(val))break;c[key]+=(near?1:-1)*(val-nd)}return c}
+ return null}
+function ledEd(kind){const r=ledR(),V=LS.V,k=LS.k,cur=k>0?V.mk.S[k-1]:null;let title,val,note,min=1,max=1e5;
+ if(kind=="rw"||kind=="rl"){title=kind=="rw"?"عرض الغرفة (سم)":"طول الغرفة (سم)";val=kind=="rw"?r.W:r.L;min=100;max=3000;note="الرسمة هتتظبط على المقاس الجديد في نص الغرفة."}
+ else if(!cur){alert("دوس «التالي» لحد ما توصل للنقطة أو الضلع اللي عايز تعدّله.");return}
+ else if(kind=="len"){if(cur.kind!="ln")return;title=`طول الضلع من نقطة ${cur.from+1} لنقطة ${cur.pid+1} (سم)`;val=cur.len;min=1;note="الرسمة كلها هتكبر أو تصغر بنفس النسبة ومركزها ثابت، وكل الأضلاع التانية بتتغير بنفس النسبة. وبعدها المسافات من الحيطان بتتحسب لوحدها على المقاس الجديد."}
+ else{const X=kind=="dx";title=`بُعد النقطة ${cur.kind=="dot"?"":cur.pid+1} عن ${X?cur.w.xs:cur.w.ys} (سم)`;val=X?cur.w.x:cur.w.y;min=0;note="الرسمة كلها هتتحرّك من غير ما يتغير مقاسها."}
+ md(`<h2>✎ ${title}</h2><label>الرقم الجديد</label><input id="edv" inputmode="decimal" value="${val}"><div id="edn" style="font-size:12px;color:#cfd8f5;line-height:1.7;margin-top:8px">${note}</div><div id="edw" style="font-size:13px;color:#fca5a5;margin-top:6px"></div><div class="btns"><button class="y" id="edok">تطبيق</button><button id="edcn">إلغاء</button></div>`);
+ const inp=$("edv");setTimeout(()=>{inp.focus();inp.select()},50);
+ const chk=()=>{const v=+inp.value;const w=$("edw");if(!(v>=min&&v<=max)||(min>0&&!v)){w.textContent="الرقم لازم يكون بين "+min+" و "+max;return null}
+  if(kind=="rw"||kind=="rl")return v;const c=ledEdCalc(kind,v);const M=LED.model(r,c);const b=LED.bounds(M);w.textContent=b.ok?"":"⚠ الرسمة هتطلع برّه حدود "+SN(c.n)+" بالرقم ده";return c};
+ inp.oninput=chk;
+ $("edcn").onclick=mclose;
+ $("edok").onclick=()=>{const c=chk();if(c==null)return;mclose();
+  if(kind=="rw"||kind=="rl"){const w=$("lrw"),l=$("lrl");if(kind=="rw")w.value=c;else l.value=c;w.onchange();return}
+  Object.assign(r.led2,{W:c.W,cx:c.cx,cy:c.cy});save();ledRefresh()};
+ inp.onkeydown=e=>{if(e.key=="Enter"){e.preventDefault();$("edok").onclick()}}}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-ed]");if(!t||!$("lxd"))return;e.preventDefault();ledEd(t.dataset.ed)});
 function ledXU(){const V=LS.V,M=V.M,k=LS.k,MK=V.mk,S=MK.S,n=S.length;const r=ledR();const cur=k>0?S[k-1]:null;
- let h=LED.room(r,{M:M,k:k,mk:MK});
- h+=`<div class="stepper"><button class="btn2" data-l="prev" ${k<=0?"disabled":""}>‹ السابق</button><div class="cnt">${k==0?"ابدأ — اضغط التالي":`خطوة ${k} من ${n}`}</div><button class="btn2 y2" data-l="next" ${k>=n?"disabled":""}>التالي ›</button></div>
+ let h=LED.room(r,{M:M,k:k,mk:MK,edit:1});
+ h+=`<div style="font-size:12px;color:#fbbf24;text-align:center;margin:6px 0 0">✎ اضغط على أي رقم في إطار أبيض (أو الرقم الأصفر تحت) علشان تعدّله</div><div class="stepper"><button class="btn2" data-l="prev" ${k<=0?"disabled":""}>‹ السابق</button><div class="cnt">${k==0?"ابدأ — اضغط التالي":`خطوة ${k} من ${n}`}</div><button class="btn2 y2" data-l="next" ${k>=n?"disabled":""}>التالي ›</button></div>
  <input type="range" id="lsl" min="0" max="${n}" value="${k}" style="width:100%;margin-top:6px">
  <button class="btn2" style="width:100%;margin-top:8px" data-l="glow">${glowLbl()}</button><div class="two"><button class="btn2 y2" data-l="play">${LS.play?"⏸ وقّف":"▶ شغّل الخطوات"}</button><button class="btn2" data-l="reset">↺ ابدأ من الأول</button></div>`;
- if(cur){const w=cur.w;const wl=`${f1(w.x)} من ${w.xs} | ${f1(w.y)} من ${w.ys}`;let rows="";
+ if(cur){const w=cur.w;const ed=(k2,t)=>`<u data-ed="${k2}" style="text-decoration:underline dotted;text-underline-offset:4px;color:#fbbf24;cursor:pointer">${t}</u>`;const wl=`${ed("dx",f1(w.x))} من ${w.xs} | ${ed("dy",f1(w.y))} من ${w.ys}`;let rows="";
   if(cur.kind=="dot")rows=`<div class="tr"><b>⚫ تثبيت</b><span>${wl}</span></div>`;
   else{if(cur.kind=="pt"||cur.isNew)rows+=`<div class="tr"><b>نقطة ${cur.pid+1}</b><span>${wl}</span></div>`;
-   if(cur.kind=="ln"){const sg=cur.close?cur.n-1:cur.j-1;const ct=V.st[cur.e].cuts[sg];rows+=`<div class="tr"><b>${cur.from+1} ← ${cur.pid+1}</b><span>${f1(cur.len)} سم | ${f1(cur.ang)}°</span><small>قص ${f1(ct[0])}° / ${f1(ct[1])}°</small></div>`}}
+   if(cur.kind=="ln"){const sg=cur.close?cur.n-1:cur.j-1;const ct=V.st[cur.e].cuts[sg];rows+=`<div class="tr"><b>${cur.from+1} ← ${cur.pid+1}</b><span>${ed("len",f1(cur.len)+" سم")} | ${f1(cur.ang)}°</span><small>قص ${f1(ct[0])}° / ${f1(ct[1])}°</small></div>`}}
   let st="";if(cur.e>=0){const c=V.cls.list.find(c=>c.idx&&c.idx.includes(cur.e)&&LED.stencilVisible(c));st=c?`<div class="sc" style="margin-top:8px">${LED.stencilSVG(c,M,V.st)}<b>${LED.stencilTitle(c)}</b></div>`:`<div class="tbl" style="margin-top:8px"><div class="tr"><b>إستامبة</b><span>مفيش — مسطرة وخيط</span></div></div>`}
   h+=`<div class="tbl" style="margin-top:8px">${rows}</div>${st}`}
  $("lxd").innerHTML=h;const sl=$("lsl");if(sl)sl.oninput=()=>{LS.k=+sl.value;ledStop();ledXU()}}
