@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تثبيت تطبيق العالمي دزاين</title>
+<link rel="manifest" href="/manifest-design.json">
+<meta name="theme-color" content="#0b1020">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="العالمي دزاين">
+<style>
+html,body{margin:0;height:100%;background:#0b1020;color:#e9e2d0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+.wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;box-sizing:border-box;text-align:center}
+.badge{width:132px;height:132px;border-radius:28px;background:#0f1730;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+h1{font-size:22px;margin:18px 0 6px;font-weight:700}
+p{font-size:15px;line-height:1.8;color:#b9b09b;margin:6px 0;max-width:420px}
+button{margin-top:18px;background:#d4a44a;color:#0b1020;border:0;border-radius:14px;padding:14px 26px;font-size:17px;font-weight:700;font-family:inherit}
+button:disabled{opacity:.45}
+.steps{margin-top:14px;font-size:14px;color:#8d8574}
+a{color:#d4a44a}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="badge">
+    <svg width="92" height="92" viewBox="0 0 512 512" aria-hidden="true">
+      <rect width="512" height="512" rx="96" fill="#0b1020"/>
+      <g fill="none" stroke="#d4a44a" stroke-width="20" stroke-linejoin="round">
+        <path d="M256 66 408 321 130 212 382 212 104 321Z"/>
+      </g>
+    </svg>
+  </div>
+  <h1>تطبيق العالمي دزاين</h1>
+  <p>ثبّت التطبيق على شاشتك الرئيسية، وهيفتح زي أي تطبيق ويشتغل من غير نت.</p>
+  <button id="btn" disabled>تثبيت التطبيق</button>
+  <div class="steps">لو الزر مش ظاهر: من قائمة المتصفح ⋮ اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».</div>
+  <p style="margin-top:18px"><a href="/room.html">افتح التطبيق من غير تثبيت</a></p>
+</div>
+<script>
+var dp=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;var b=document.getElementById('btn');b.disabled=false;b.onclick=function(){dp.prompt();dp=null;b.disabled=true;b.textContent='تم';};});
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw-design.js',{scope:'/'}).catch(function(){});});}
+</script>
+</body>
+</html>
