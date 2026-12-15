@@ -1,0 +1,26 @@
+{
+ "name": "العالمي للكهرباء — دزاين",
+ "short_name": "العالمي دزاين",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "lang": "ar",
+ "dir": "rtl",
+ "background_color": "#0b1020",
+ "theme_color": "#0b1020",
+ "icons": [
+  {
+   "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20fill%3D%22%230b1020%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23d4a44a%22%20stroke-width%3D%2220%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M256%2066%20408%20321%20130%20212%20382%20212%20104%20321Z%22/%3E%3C/g%3E%3C/svg%3E",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  },
+  {
+   "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20fill%3D%22%230b1020%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23d4a44a%22%20stroke-width%3D%2220%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M256%2066%20408%20321%20130%20212%20382%20212%20104%20321Z%22/%3E%3C/g%3E%3C/svg%3E",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "maskable"
+  }
+ ]
+}
