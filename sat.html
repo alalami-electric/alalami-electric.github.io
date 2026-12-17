@@ -40,6 +40,8 @@ svg#dial{width:min(86vw,330px);height:min(86vw,330px);display:block}
 .card span{display:block;font-size:11.5px;color:var(--dim);font-weight:700;margin-bottom:4px}
 .card b{font-size:clamp(20px,6.4vw,27px);font-weight:900;color:var(--acc);font-variant-numeric:tabular-nums}
 .card b small{font-size:12px;font-weight:700;color:var(--fg)}
+.card .dir{font-size:10.5px;font-weight:800;color:#ffd000cc;margin-top:2px}
+.compasswrap.nocmp{opacity:.45}
 .row{display:flex;gap:8px;margin-bottom:8px}
 button.big{flex:1;font:inherit;font-size:15px;font-weight:800;border:0;border-radius:15px;padding:14px 10px;
  background:#1e1e1e;color:#fff;cursor:pointer;border:1px solid var(--line)}
@@ -86,7 +88,7 @@ footer{text-align:center;font-size:11.5px;color:#5f646a;margin-top:16px;line-hei
 <main id="pageDish">
   <select id="satSel" class="sel"></select>
 
-  <div class="compasswrap">
+  <div class="compasswrap" id="compassWrap">
     <svg id="dial" viewBox="0 0 320 320" aria-hidden="true">
       <g id="ring"></g>
       <g id="arrowG">
@@ -104,7 +106,7 @@ footer{text-align:center;font-size:11.5px;color:#5f646a;margin-top:16px;line-hei
   <div class="grid">
     <div class="card"><span>اتجاه القمر</span><b id="az">--<small>°</small></b></div>
     <div class="card"><span>ارتفاع الطبق</span><b id="el">--<small>°</small></b></div>
-    <div class="card"><span>لفّة الـLNB</span><b id="sk">--<small>°</small></b></div>
+    <div class="card"><span>لفّة الـLNB</span><b id="sk">--<small>°</small></b><div class="dir" id="skDir"></div></div>
   </div>
 
   <div class="row">
@@ -127,7 +129,7 @@ footer{text-align:center;font-size:11.5px;color:#5f646a;margin-top:16px;line-hei
     </div>
   </details>
 
-  <footer>العالمي للكهرباء · نسخة 1.0</footer>
+  <footer>لفّة الـLNB بتتحسب وانت واقف ورا الطبق ووشك ناحية القمر.<br>العالمي للكهرباء · نسخة 1.1</footer>
 </main>
 
 <main id="pageTp" class="hide">
@@ -175,7 +177,7 @@ var DEF_LAT=30.7865, DEF_LON=31.0004;   /* طنطا */
 /* ---------- حالة ---------- */
 var st={
  lat:DEF_LAT, lon:DEF_LON, realLoc:false,
- si:0, heading:0, hasHeading:false, manual:false,
+ si:0, heading:0, hasHeading:false, manual:false, noCompass:false,
  decl:4.5
 };
 
@@ -244,15 +246,24 @@ function render(){
   document.getElementById("el").innerHTML=r.el.toFixed(1)+"<small>°</small>";
   var sk=Math.abs(r.skew);
   document.getElementById("sk").innerHTML=sk.toFixed(0)+"<small>°</small>";
+  document.getElementById("skDir").textContent = sk<0.5 ? "مفيش لفّة" : (r.skew<0?"مع العقارب":"عكس العقارب");
 
-  document.getElementById("ring").setAttribute("transform","rotate("+(-trueH)+" 160 160)");
-  document.getElementById("arrowG").setAttribute("transform","rotate("+(r.az-trueH)+" 160 160)");
+  var known=st.manual||st.hasHeading;
+  var dialH=known?trueH:0;
+  document.getElementById("ring").setAttribute("transform","rotate("+(-dialH)+" 160 160)");
+  document.getElementById("arrowG").setAttribute("transform","rotate("+(r.az-dialH)+" 160 160)");
+  document.getElementById("compassWrap").className="compasswrap"+(known?"":" nocmp");
 
   var cmd=document.getElementById("cmd"), sub=document.getElementById("sub");
-  if(!st.hasHeading && !st.manual){
-    cmd.textContent="لف الموبايل ناحية "+Math.round(r.az)+"°";
+  if(!known){
     cmd.className="cmd";
-    sub.textContent="اضغط «شغّل البوصلة» عشان السهم يتحرك لوحده";
+    if(st.noCompass){
+      cmd.textContent="البوصلة مش متاحة";
+      sub.textContent="الموبايل ده مش بيدّي اتجاه مطلق — ظبط المؤشر بإيدك من «إعدادات وظبط باليد» تحت";
+    } else {
+      cmd.textContent="لف الموبايل ناحية "+Math.round(r.az)+"°";
+      sub.textContent="اضغط «شغّل البوصلة» عشان السهم يتحرك لوحده";
+    }
   } else if(Math.abs(diff)<=2){
     cmd.textContent="تمام كده ✓";
     cmd.className="cmd ok";
@@ -297,39 +308,67 @@ function getLoc(){
 }
 
 /* ---------- البوصلة ---------- */
-var lastH=null;
-function onOrient(e){
-  var h=null;
-  if(typeof e.webkitCompassHeading==="number" && !isNaN(e.webkitCompassHeading)){
-    h=e.webkitCompassHeading;
-  } else if(e.absolute && typeof e.alpha==="number"){
-    h=360-e.alpha;
-  } else if(typeof e.alpha==="number"){
-    h=360-e.alpha;
+var H={smooth:null,samples:0,src:""};
+
+function norm360(a){return ((a%360)+360)%360}
+
+/* قراءة الجهاز -> اتجاه مغناطيسي بالدرجات من الشمال، أو null لو مش مطلق */
+function readHeading(e,isAbsoluteEvent){
+  var mag=null;
+  if(typeof e.webkitCompassHeading==="number" && isFinite(e.webkitCompassHeading)){
+    return {mag:norm360(e.webkitCompassHeading),src:"ios"};
   }
-  if(h===null) return;
-  h=((h%360)+360)%360;
-  if(lastH===null) lastH=h;
-  var d=norm180(h-lastH);
-  lastH=h;
-  st.heading=((st.heading+d*0.35)%360+360)%360;
+  if((isAbsoluteEvent || e.absolute===true) && typeof e.alpha==="number" && isFinite(e.alpha)){
+    mag=360-e.alpha;
+    return {mag:norm360(mag),src:"absolute"};
+  }
+  return null;
+}
+
+function applyHeading(mag){
+  if(H.smooth===null){
+    H.smooth=mag;                 /* أول قراءة = الاتجاه الحقيقي، مش صفر */
+  } else {
+    var d=norm180(mag-H.smooth);  /* أقصر طريق، بيتعامل صح مع 0/360 */
+    H.smooth=norm360(H.smooth+d*0.35);
+  }
+  H.samples++;
   st.hasHeading=true;
+  st.noCompass=false;
+  st.manual=false;
+  st.heading=norm360(H.smooth+st.decl);   /* تصحيح الشمال المغناطيسي */
   render();
 }
 
+function onOrient(e,isAbsoluteEvent){
+  var r=readHeading(e,isAbsoluteEvent);
+  if(!r) return;
+  H.src=r.src;
+  applyHeading(r.mag);
+}
+
 function enableCompass(){
+  var noCompass=function(msg){
+    st.noCompass=true;
+    document.getElementById("manualBox").classList.remove("hide");
+    if(msg) document.getElementById("sub").textContent=msg;
+    render();
+  };
   var done=function(){
-    window.addEventListener("deviceorientationabsolute",onOrient,true);
-    window.addEventListener("deviceorientation",onOrient,true);
+    window.addEventListener("deviceorientationabsolute",function(e){onOrient(e,true)},true);
+    window.addEventListener("deviceorientation",function(e){onOrient(e,e.absolute===true)},true);
+    document.getElementById("btnCompass").textContent="البوصلة شغالة";
     document.getElementById("sub").textContent="بندوّر على البوصلة… قرّب الموبايل من صدرك ولف بيه";
+    setTimeout(function(){
+      if(!st.hasHeading) noCompass(null);
+    },2500);
   };
   if(typeof DeviceOrientationEvent!=="undefined" && typeof DeviceOrientationEvent.requestPermission==="function"){
     DeviceOrientationEvent.requestPermission().then(function(r){
-      if(r==="granted"){done()} else {
-        document.getElementById("sub").textContent="الإذن مرفوض — فعّل حركة الجهاز من إعدادات سفاري";
-      }
+      if(r==="granted"){done()}
+      else { noCompass("الإذن مرفوض — فعّل حركة الجهاز من إعدادات سفاري، أو استخدم الظبط باليد"); }
     }).catch(function(){
-      document.getElementById("sub").textContent="مش عارف أطلب إذن البوصلة — استخدم الظبط باليد تحت";
+      noCompass("مش قادر أطلب إذن البوصلة — استخدم الظبط باليد تحت");
     });
   } else { done(); }
 }
@@ -416,7 +455,7 @@ function showTab(which){
 
   var hr=document.getElementById("hRange"), hv=document.getElementById("hVal");
   hr.oninput=function(){
-    st.heading=parseFloat(hr.value)||0; st.manual=true;
+    st.heading=parseFloat(hr.value)||0; st.manual=true; st.noCompass=false;
     hv.textContent=Math.round(st.heading)+"°";
     render();
   };

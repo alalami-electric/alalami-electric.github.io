@@ -1,5 +1,5 @@
 /* ضبط الطبق — service worker (بيخدم /sat.html بس) */
-var CACHE = "sat-v1";
+var CACHE = "sat-v2";
 var ASSETS = ["./sat.html", "./sat.webmanifest"];
 var MINE = ["/sat.html", "/sat.webmanifest"];
 
@@ -17,6 +17,15 @@ self.addEventListener("fetch", function (e) {
   var u = new URL(req.url);
   if (u.origin !== self.location.origin) return;
   if (MINE.indexOf(u.pathname) === -1) return;
+  if (u.pathname === "/sat.html") {
+    /* الصفحة نفسها: الشبكة الأول عشان أي تعديل يوصل فورًا، والكاش لو مفيش نت */
+    e.respondWith(fetch(req).then(function (res) {
+      var copy = res.clone();
+      caches.open(CACHE).then(function (c) { c.put(req, copy); });
+      return res;
+    }).catch(function () { return caches.match(req, { ignoreSearch: true }).then(function (hit) { return hit || caches.match("./sat.html"); }); }));
+    return;
+  }
   e.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
     if (hit) return hit;
     return fetch(req).then(function (res) {
