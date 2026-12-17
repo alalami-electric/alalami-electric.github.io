@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADABAMAAACg8nE0AAAAMFBMVEX69Nj/2QD/0AD90AD9zwD2yQCYfggtKyMlJCAUEg4KCgoJCgoDAwEAAAsBAAAAAAAoH8C8AAAJiUlEQVR42u1cXWwcVxU+c8eUQPHu2Bs5Rc3uThxSl9i7Hv9U4qV1sROhPLhFpUGkyJCAANukUmkfghABRAVSkfKjQBrxQgotIFinxbUESE4hjV8QTezxjp3iurFnd9OKtrF3djdW1ZCZ4SH2emd35p4z9lr8yPPk2dmZb79zvvNz751rwYaNPRhsAmwCbAL87wPU0L+anSv+2VhHvkuwqU9nbSWnCzoVgwawoHcA/H48u3xat/NrAJcdiOsCsMc74O/njOz54id76oT7vgqXd0pVAVjIKH87mz0PdY3Fj+aysKeu4Wkz2bZ+J9vjHbVHZi8IHQAlTga4ZNS896mDOAmMgakpZyaGRKXk6SsYpro39KypKetiYGqxI7OvdlhzFVfmgHW8dsPqj6nKOhiYhY8eHgrJcx6XG62Jvfu+PKmsGcAsbDn8Yoele+cB+fKufd/nIvAAzMKWweH2Oa4FGq8uDXAROAD25L2DI63ziErqa6cHjhaktTh58pMDI3Hs+bBoNJ+RHl8Lg4nmweG4TknI4aWB3pDvdG22HX6J9HywMu/9KaT6BbC1M+fadFrCtEKvDcYMnwCTTaPt80A8FncOPVXrzwem2T9m+ahb8tQziuKDga19dyTipzCmm//sYSR3BmrT3VQHrPzQhS8dE8kApvWNzJzP4t6Y/LmsUAHUP54I+G4fottecKMg/sCFQP1PJcM3QOH196W7aAzUU94KYhHdW0lviyQA8+Z2RQf/BzMfOqhQANRT2qJn6mIxwxN8h+ZCoTIOzKaXvT0s5ILeFFJ3P6USALRv7uAYSGj3dr9V/9sYDsAlAJHu7rQ/CswfAXurwEurLhTKAcx7X+bHWDoKPApPqwiAdpxHgF2LL0VkHoWZGB/AvnmJSyDXBdxeMfXKcwYXwIqNcWNMAGjkZRGrRdO5gaaeyqm8urLtkNHcxeMo5sqCjZW5eETlttpbDRD4zWxzmZudAPlfIPlGAmBR/lfeiHIAUpfi3HR2LQIwzZMRQOaVgDeA2TTCT6O5rtsseG5udkazA0A7KyPDFQBERgDs3Zg3A34QQKRbBzA/lwZ+KKheza/ZPMIHsLcSKqnVPCIq7gyMF2VcRACZB/hfY7O2h4ky5/kE2FQcAOBGkP8rUufj7gDm7iRiAaGVUpvt8POqOwMzZRBEBFYn38t2QHXPReqvJvlREP34QQMAoOUBxJSFt0R3J2PkQ8R2zHbt7Mz6/vcRDd2zDQAAPri+hYtk70qt9nglDCawxmpqWR2YjAAW3JysJeJQDREBQCYRc/MBauCVSoDJyOGEIoC9GxNpuGdZZPankW/ageeNCgDLxMKMLCKww6peAZCfQO8rFgIsGwEsRCsAUkNxoogIMsqMBiqdjPuYKiKHl1nRxznsntU5QVxGwaKXVwAs6yIyqonsKuYwVEbWdl2vkCndx5SjQqaFs9j9+RLloDIS3m0tA9DfRKYOWLp39QSVUfovVrmJyInCp4xWAMIGXUSkbJR0Aph3jtFFRJFRy7BaFgfVFdGqyclLLHmHbvBsVOYDhpazTG/pKaGoyQ6AnOrTAqjmzKCjN9XfjPCdHNnmuG51jiGBMG2JDh+gKnX2vaiMiqpZ6zoaOewYTaXsWlk5SqMyMkoB7BaMca7LeY7KyB4zHAwEvzbCVCc5GKDlJtJTdt36RJpWcohOrhg84TLy5+Q1yMjwI9OiiIT9+yWqjHzFwYqIuo7036Bmo8phLG6QD/34JDxX+MNtmaSqyCDSfVsSd50E+OCHJBn5A1gWkTADAHBc8iMj5iesalQAAPNBP9mIBMCmHiyR3rKka+6Xq8dAGqpYmQ6NCtVTkQVD8C11xVICAEDondHJKvqAxYZOtgHcUgAAxAsA4jsJrZqBZqVbEifawG4CAHjSAPEjiTGkxvpUkZVpSZxQ4J9PAHz4eyDuTozRliHpb4ZYqY8lQn36d+7IfWZY3P2TYYn4fDKAqIA988vWC89AAu48PtUDplpVAGY0AoA5B9+GOrDruwHekHU/AJimrRYBJLCzAJAFoQ5sGAuQgp/+do4RzBYzUxYgSL3vtooYo3Yh1CEduybLpTJFX3FJzzvaCGERW6w1pFIGwhTWhQhlq9eL6A33Sw4GUPVD8tmbBnPeZ5RUgTG2tju7a2xeoGiTZQCZWGHJR6SbOQCCClZhhazkceJexcWcA8BC36VK/7X07Bb6SkFIX9cAxAC/TsZ1ahvufyPt/TKAuIT1CFZLyW+Q0jrWhzysOBlkJD9msdG2UYiXl0wcIEtPdSUmXwHAAyGtF3+DYEjUMCgC1B5CA6Ek3V3HVGo3TJabiCCjNY0Ri0zQkmNFcuRUVyw3JXFwBS2CAYOe6nJ9UkXjVdXpFqGys4s+miSnuyz2/PDefAVAgJ7uhFvYWgmEUhUATIyTjYQqOqPIFZ2dcCWK3VgUDwqQ7xNdumty1QzmdbKPSwBi+5NEC9nY2Ca8X3MbH+AvCGepIV3y5mPpWuapFJ86KzxhAIBgvsR/x4/l33Zfy5SI2QhNdYL7ECr2oyQNAA2zL2juYzQxKlHSHZbqhLziPsIRtTiyGBgwggBgXwwgYdYnujMI78lXo1uJ7kl6DGOlR5AAEmyJkOqsXR5OBnG6V8bTHZbq2HSv4jXKFDu19ae6aIPiOdKPHdIJ6Q4BsBo0z3GyONPLDWYragQhmM7yLTQqes9VRDvxhId0deGePGcyJPAVH4MEj+OeFGcqQdR6uS+RpacVISvxUp1YZqHy8UHs9EUsG/FT3fYDGne+iGn8Nh4bGLCpmMwFEO7ozPMHCfxUF+05KPFnvGJPzsv8KON1dWyxSUOm1MR/PMTNeAa3JkTfOqogABA7zaOQnucBsMUDGmAA4gyPgjB/Pc4jcExBARAKvEzkRsAFgEvB5onIjcDGv9jtMtIXZx72HhAK3uaLLLkQcJ1LM//1WM4/BZYb/CwRoKrbA/4zGxw2fIsG2JO/ORv3g8DCDb923xC14dtkvGZk1aYvFuhuaJx8zN1A3jNerTN7x3dQn19/9dFjBc9u0OOCKX79HDGgmXnf7zx3BnrOvosTP7PI28X2LSieVz3va7tyujcpU54/faAvBP4BoPX1Z3uTqB/qw9MDjxd4Hbn3tY3edLjx2yarsvGTv4Yj1mpn6mZfbXclweSrNz7fH+M/f+M336KLN/Z4x82jsxeE9rLtw1eNmkeqsX0Y1rsB+r9hCzds+CZ0gA3fRr+Mserk6v8jgDUfm//tYRNgE+D/AeDfI0m5CKnWFUIAAAAASUVORK5CYII=">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>ضبط الطبق</title>
+<link rel="manifest" href="sat.webmanifest">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#000;--fg:#fff;--dim:#a0a6ad;--acc:#ffd000;--ok:#00e676;--warn:#ff8a00;--card:#121212;--line:#2c2c2c}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--fg);font-family:"Noto Kufi Arabic","Noto Sans Arabic",Tahoma,"Segoe UI",sans-serif;
+ overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+header{position:sticky;top:0;z-index:5;background:#000;border-bottom:1px solid var(--line);
+ display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px}
+header .ttl{font-size:17px;font-weight:800;line-height:1.2}
+header .ttl small{display:block;font-size:12px;color:var(--acc);font-weight:700;margin-top:2px}
+.tabs{display:flex;background:#161616;border:1px solid var(--line);border-radius:14px;padding:3px}
+.tabs button{font:inherit;font-size:13.5px;font-weight:700;border:0;background:transparent;color:var(--dim);
+ padding:9px 12px;border-radius:11px;cursor:pointer}
+.tabs button.on{background:var(--acc);color:#000}
+main{padding:12px 14px 26px;max-width:520px;margin:auto}
+.sel{width:100%;font:inherit;font-size:16px;font-weight:700;color:#fff;background:#161616;border:1px solid var(--line);
+ border-radius:14px;padding:12px;margin-bottom:10px}
+.compasswrap{display:flex;justify-content:center;margin:2px 0 6px;position:relative}
+svg#dial{width:min(86vw,330px);height:min(86vw,330px);display:block}
+.fix{position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:0;height:0;
+ border-left:11px solid transparent;border-right:11px solid transparent;border-top:16px solid var(--acc)}
+.cmd{text-align:center;font-size:clamp(30px,10.5vw,46px);font-weight:900;line-height:1.15;margin:6px 0 2px;letter-spacing:-.5px}
+.cmd.ok{color:var(--ok)}
+.sub{text-align:center;font-size:15px;color:var(--dim);font-weight:700;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:6px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 8px;text-align:center}
+.card span{display:block;font-size:11.5px;color:var(--dim);font-weight:700;margin-bottom:4px}
+.card b{font-size:clamp(20px,6.4vw,27px);font-weight:900;color:var(--acc);font-variant-numeric:tabular-nums}
+.card b small{font-size:12px;font-weight:700;color:var(--fg)}
+.row{display:flex;gap:8px;margin-bottom:8px}
+button.big{flex:1;font:inherit;font-size:15px;font-weight:800;border:0;border-radius:15px;padding:14px 10px;
+ background:#1e1e1e;color:#fff;cursor:pointer;border:1px solid var(--line)}
+button.big.acc{background:var(--acc);color:#000;border-color:var(--acc)}
+button.big:active{transform:scale(.97)}
+.note{font-size:12.5px;color:var(--dim);line-height:1.7;margin:8px 2px}
+.note b{color:#fff}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px}
+summary{font-size:13.5px;font-weight:800;color:var(--dim);cursor:pointer}
+details .in{margin-top:10px;font-size:13px;color:var(--dim);line-height:1.8}
+input[type=range]{width:100%;accent-color:var(--acc);height:34px}
+input[type=number]{width:90px;font:inherit;font-size:15px;padding:8px;border-radius:10px;border:1px solid var(--line);background:#0c0c0c;color:#fff}
+.badge{display:inline-block;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:9px;background:#3a2b00;color:var(--acc);margin-top:4px}
+/* transponders */
+.tphead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.tphead .c{font-size:13.5px;color:var(--dim);font-weight:700}
+.tphead .c b{color:var(--ok);font-size:17px}
+.tplist{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tp{display:flex;align-items:center;gap:10px;padding:12px 12px;border-bottom:1px solid #1e1e1e}
+.tp:last-child{border-bottom:0}
+.tp .f{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;width:78px}
+.tp .s{font-size:13.5px;color:var(--dim);font-weight:700;flex:1;font-variant-numeric:tabular-nums}
+.tp .s b{color:#fff;font-weight:800}
+.tp button{font:inherit;font-size:13px;font-weight:800;border:1px solid var(--line);background:#1c1c1c;color:var(--dim);
+ border-radius:11px;padding:9px 12px;cursor:pointer;min-width:96px}
+.tp.on{background:#0d2417}
+.tp.on .f{color:var(--ok)}
+.tp.on button{background:var(--ok);color:#00220f;border-color:var(--ok)}
+.tp.hint{box-shadow:inset 3px 0 0 var(--warn)}
+.tp.hint .f:after{content:" •";color:var(--warn)}
+footer{text-align:center;font-size:11.5px;color:#5f646a;margin-top:16px;line-height:1.8}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="ttl">ضبط الطبق<small id="satName">نايل سات 7° غرب</small></div>
+  <div class="tabs">
+    <button id="tabDish" class="on">الطبق</button>
+    <button id="tabTp">الترددات</button>
+  </div>
+</header>
+
+<main id="pageDish">
+  <select id="satSel" class="sel"></select>
+
+  <div class="compasswrap">
+    <svg id="dial" viewBox="0 0 320 320" aria-hidden="true">
+      <g id="ring"></g>
+      <g id="arrowG">
+        <path d="M160 52 L186 168 L160 152 L134 168 Z" fill="#ffd000"/>
+        <path d="M160 268 L172 196 L160 204 L148 196 Z" fill="#3a3a3a"/>
+      </g>
+      <circle cx="160" cy="160" r="9" fill="#fff"/>
+    </svg>
+    <div class="fix"></div>
+  </div>
+
+  <div class="cmd" id="cmd">--</div>
+  <div class="sub" id="sub">شغّل البوصلة الأول</div>
+
+  <div class="grid">
+    <div class="card"><span>اتجاه القمر</span><b id="az">--<small>°</small></b></div>
+    <div class="card"><span>ارتفاع الطبق</span><b id="el">--<small>°</small></b></div>
+    <div class="card"><span>لفّة الـLNB</span><b id="sk">--<small>°</small></b></div>
+  </div>
+
+  <div class="row">
+    <button class="big acc" id="btnCompass">شغّل البوصلة</button>
+    <button class="big" id="btnLoc">حدّث موقعي</button>
+  </div>
+
+  <div class="note" id="locNote">جاري تحديد موقعك…</div>
+  <div class="note" id="tipNote"></div>
+
+  <details>
+    <summary>إعدادات وظبط باليد</summary>
+    <div class="in">
+      <div id="manualBox">
+        <div>لفّ المؤشر بإيدك (لو الموبايل مفيهوش بوصلة): <b id="hVal">0°</b></div>
+        <input type="range" id="hRange" min="0" max="359" value="0">
+      </div>
+      <div style="margin-top:10px">تصحيح الشمال المغناطيسي: <input type="number" id="decl" step="0.5" value="4.5"> درجة شرق</div>
+      <div style="margin-top:6px;font-size:12px">الفرق في مصر حوالي 4.5° شرق.</div>
+    </div>
+  </details>
+
+  <footer>العالمي للكهرباء · نسخة 1.0</footer>
+</main>
+
+<main id="pageTp" class="hide">
+  <div class="tphead">
+    <div class="c">علّم على التردد اللي إشارته جايّة<br><b id="tpCount">0</b> من <span id="tpTotal">40</span> تردد</div>
+    <button class="big" id="tpReset" style="flex:none;padding:10px 12px;font-size:13px">تصفير</button>
+  </div>
+  <div class="tplist" id="tpList"></div>
+  <div class="note">الترددات دي كلها من ملف قنواتك (10727 ← 12729). <b>11219</b> هو اللي مش جاي عندك — علّم عليه أول ما يظهر.</div>
+  <footer>العالمي للكهرباء · نسخة 1.0</footer>
+</main>
+
+<script>
+"use strict";
+/* ---------- بيانات ---------- */
+var SATS=[
+ {n:"نايل سات 7° غرب",lon:-7.0},
+ {n:"يوتلسات 7.3° غرب",lon:-7.3},
+ {n:"يوتلسات 8° غرب",lon:-8.0},
+ {n:"أموس 4° غرب",lon:-4.0},
+ {n:"يوتلسات 5° غرب",lon:-5.0},
+ {n:"ثور 0.8° غرب",lon:-0.8},
+ {n:"يوتلسات 9° شرق",lon:9.0},
+ {n:"هوت بيرد 13° شرق",lon:13.0},
+ {n:"يوتلسات 16° شرق",lon:16.0},
+ {n:"أسترا 19.2° شرق",lon:19.2},
+ {n:"يوتلسات 21.6° شرق",lon:21.6},
+ {n:"عرب سات بدر 26° شرق",lon:26.0},
+ {n:"عرب سات 30.5° شرق",lon:30.5},
+ {n:"سهيل سات 25.5° شرق",lon:25.5},
+ {n:"هيسباسات 30° غرب",lon:-30.0}
+];
+
+/* الترددات الـ40 من ملف عبده: [التردد, معدل الترميز] */
+var TPS=[[10727,27500],[10815,27500],[10892,27500],[10971,27500],[11013,27500],[11054,27500],
+[11096,27500],[11137,27500],[11179,27500],[11219,27500],[11258,27500],[11296,27500],
+[11334,27500],[11373,27500],[11411,30000],[11449,27500],[11488,27500],[11526,27500],
+[11565,27500],[11603,27500],[11641,27500],[11680,27500],[11766,27500],[11804,30000],
+[11842,27500],[11919,27500],[11958,27500],[12034,27500],[12111,30000],[12149,27500],
+[12226,27500],[12303,27500],[12380,30000],[12418,30000],[12521,27500],[12563,27500],
+[12604,27500],[12646,27500],[12687,27500],[12729,27500]];
+
+var DEF_LAT=30.7865, DEF_LON=31.0004;   /* طنطا */
+
+/* ---------- حالة ---------- */
+var st={
+ lat:DEF_LAT, lon:DEF_LON, realLoc:false,
+ si:0, heading:0, hasHeading:false, manual:false,
+ decl:4.5
+};
+
+/* ---------- حساب ---------- */
+function toRad(d){return d*Math.PI/180}
+function toDeg(r){return r*180/Math.PI}
+var R_EARTH=6378.137, R_SAT=42164.0;
+
+function look(lat,lon,satLon){
+  var p=toRad(lat), d=toRad(satLon-lon);
+  var E=R_SAT*Math.sin(d);
+  var N=-R_SAT*Math.sin(p)*Math.cos(d);
+  var U=R_SAT*Math.cos(p)*Math.cos(d)-R_EARTH;
+  var az=toDeg(Math.atan2(E,N)); if(az<0)az+=360;
+  var el=toDeg(Math.atan2(U,Math.sqrt(E*E+N*N)));
+  var skew=toDeg(Math.atan2(Math.sin(d),Math.tan(p)));
+  return {az:az,el:el,skew:skew};
+}
+function norm180(a){return ((a+540)%360)-180}
+
+/* ---------- رسم البوصلة ---------- */
+var NS="http://www.w3.org/2000/svg";
+(function buildRing(){
+  var ring=document.getElementById("ring");
+  var c=document.createElementNS(NS,"circle");
+  c.setAttribute("cx",160);c.setAttribute("cy",160);c.setAttribute("r",150);
+  c.setAttribute("fill","#0a0a0a");c.setAttribute("stroke","#2c2c2c");c.setAttribute("stroke-width","2");
+  ring.appendChild(c);
+  for(var a=0;a<360;a+=10){
+    var big=(a%30===0);
+    var l=document.createElementNS(NS,"line");
+    var r1=big?128:138, r2=146;
+    l.setAttribute("x1",160+r1*Math.sin(toRad(a)));
+    l.setAttribute("y1",160-r1*Math.cos(toRad(a)));
+    l.setAttribute("x2",160+r2*Math.sin(toRad(a)));
+    l.setAttribute("y2",160-r2*Math.cos(toRad(a)));
+    l.setAttribute("stroke",big?"#6b6b6b":"#3a3a3a");
+    l.setAttribute("stroke-width",big?3:2);
+    ring.appendChild(l);
+  }
+  var lbl=[["ش",0],["ق",90],["ج",180],["غ",270]];
+  for(var i=0;i<lbl.length;i++){
+    var t=document.createElementNS(NS,"text");
+    var ang=lbl[i][1];
+    t.setAttribute("x",160+110*Math.sin(toRad(ang)));
+    t.setAttribute("y",160-110*Math.cos(toRad(ang))+7);
+    t.setAttribute("text-anchor","middle");
+    t.setAttribute("fill",ang===0?"#ffd000":"#8a8a8a");
+    t.setAttribute("font-size","19");
+    t.setAttribute("font-weight","800");
+    t.setAttribute("font-family","Tahoma,sans-serif");
+    t.textContent=lbl[i][0];
+    ring.appendChild(t);
+  }
+})();
+
+/* ---------- تحديث الواجهة ---------- */
+function sat(){return SATS[st.si]}
+
+function render(){
+  var r=look(st.lat,st.lon,sat().lon);
+  var trueH=st.heading;
+  var diff=norm180(r.az-trueH);
+
+  document.getElementById("az").innerHTML=Math.round(r.az)+"<small>°</small>";
+  document.getElementById("el").innerHTML=r.el.toFixed(1)+"<small>°</small>";
+  var sk=Math.abs(r.skew);
+  document.getElementById("sk").innerHTML=sk.toFixed(0)+"<small>°</small>";
+
+  document.getElementById("ring").setAttribute("transform","rotate("+(-trueH)+" 160 160)");
+  document.getElementById("arrowG").setAttribute("transform","rotate("+(r.az-trueH)+" 160 160)");
+
+  var cmd=document.getElementById("cmd"), sub=document.getElementById("sub");
+  if(!st.hasHeading && !st.manual){
+    cmd.textContent="لف الموبايل ناحية "+Math.round(r.az)+"°";
+    cmd.className="cmd";
+    sub.textContent="اضغط «شغّل البوصلة» عشان السهم يتحرك لوحده";
+  } else if(Math.abs(diff)<=2){
+    cmd.textContent="تمام كده ✓";
+    cmd.className="cmd ok";
+    sub.textContent="الموبايل على اتجاه القمر بالظبط";
+  } else {
+    var n=Math.round(Math.abs(diff));
+    cmd.textContent=(diff>0?"لف يمين ":"لف شمال ")+n+"°";
+    cmd.className="cmd";
+    sub.textContent="لف الموبايل "+n+" درجة "+(diff>0?"مع عقارب الساعة":"عكس عقارب الساعة");
+  }
+
+  document.getElementById("satName").textContent=sat().n;
+
+  var tip=document.getElementById("tipNote");
+  if(Math.abs(sat().lon+7)<0.6){
+    tip.innerHTML="<b>نايل سات 7.0 و يوتلسات 7.3</b> فرقهم 0.3° بس، والطبق بيلقط الاتنين — الفرق بيبان في الترددات الضعيفة زي 11219.";
+  } else {
+    tip.innerHTML="";
+  }
+}
+
+function locText(){
+  var el=document.getElementById("locNote");
+  if(st.realLoc){
+    el.innerHTML='موقعك: <span dir="ltr">'+st.lat.toFixed(3)+", "+st.lon.toFixed(3)+"</span>";
+  } else {
+    el.innerHTML='<span class="badge">موقع افتراضي: طنطا</span><br>اسمح بالموقع عشان الأرقام تبقى مضبوطة على مكانك.';
+  }
+}
+
+/* ---------- الموقع ---------- */
+function getLoc(){
+  var el=document.getElementById("locNote");
+  el.textContent="جاري تحديد موقعك…";
+  if(!navigator.geolocation){st.realLoc=false;locText();return}
+  navigator.geolocation.getCurrentPosition(function(p){
+    st.lat=p.coords.latitude; st.lon=p.coords.longitude; st.realLoc=true;
+    locText(); render();
+  },function(){
+    st.realLoc=false; locText(); render();
+  },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+}
+
+/* ---------- البوصلة ---------- */
+var lastH=null;
+function onOrient(e){
+  var h=null;
+  if(typeof e.webkitCompassHeading==="number" && !isNaN(e.webkitCompassHeading)){
+    h=e.webkitCompassHeading;
+  } else if(e.absolute && typeof e.alpha==="number"){
+    h=360-e.alpha;
+  } else if(typeof e.alpha==="number"){
+    h=360-e.alpha;
+  }
+  if(h===null) return;
+  h=((h%360)+360)%360;
+  if(lastH===null) lastH=h;
+  var d=norm180(h-lastH);
+  lastH=h;
+  st.heading=((st.heading+d*0.35)%360+360)%360;
+  st.hasHeading=true;
+  render();
+}
+
+function enableCompass(){
+  var done=function(){
+    window.addEventListener("deviceorientationabsolute",onOrient,true);
+    window.addEventListener("deviceorientation",onOrient,true);
+    document.getElementById("sub").textContent="بندوّر على البوصلة… قرّب الموبايل من صدرك ولف بيه";
+  };
+  if(typeof DeviceOrientationEvent!=="undefined" && typeof DeviceOrientationEvent.requestPermission==="function"){
+    DeviceOrientationEvent.requestPermission().then(function(r){
+      if(r==="granted"){done()} else {
+        document.getElementById("sub").textContent="الإذن مرفوض — فعّل حركة الجهاز من إعدادات سفاري";
+      }
+    }).catch(function(){
+      document.getElementById("sub").textContent="مش عارف أطلب إذن البوصلة — استخدم الظبط باليد تحت";
+    });
+  } else { done(); }
+}
+
+/* ---------- الترددات ---------- */
+var markKey="satTpMarks_v1";
+var marks={};
+try{marks=JSON.parse(localStorage.getItem(markKey)||"{}")||{}}catch(e){marks={}}
+
+function buildTp(){
+  var box=document.getElementById("tpList");
+  box.innerHTML="";
+  TPS.forEach(function(tp){
+    var f=tp[0], s=tp[1];
+    var row=document.createElement("div");
+    row.className="tp"+(marks[f]?" on":"")+(f===11219?" hint":"");
+    row.setAttribute("data-f",f);
+    var a=document.createElement("div"); a.className="f"; a.textContent=f;
+    var b=document.createElement("div"); b.className="s"; b.innerHTML="معدل الترميز <b>"+s+"</b>";
+    var btn=document.createElement("button");
+    btn.textContent=marks[f]?"إشارة ✓":"علّم";
+    btn.onclick=function(){
+      marks[f]=!marks[f];
+      if(!marks[f]) delete marks[f];
+      try{localStorage.setItem(markKey,JSON.stringify(marks))}catch(e){}
+      row.className="tp"+(marks[f]?" on":"")+(f===11219?" hint":"");
+      btn.textContent=marks[f]?"إشارة ✓":"علّم";
+      countTp();
+    };
+    row.appendChild(a); row.appendChild(b); row.appendChild(btn);
+    box.appendChild(row);
+  });
+  document.getElementById("tpTotal").textContent=TPS.length;
+  countTp();
+}
+function countTp(){
+  var n=0; for(var k in marks){if(marks[k])n++}
+  document.getElementById("tpCount").textContent=n;
+}
+
+/* ---------- تبويبات ---------- */
+function showTab(which){
+  var dish=document.getElementById("pageDish"), tp=document.getElementById("pageTp");
+  var bd=document.getElementById("tabDish"), bt=document.getElementById("tabTp");
+  if(which==="tp"){
+    dish.classList.add("hide"); tp.classList.remove("hide");
+    bd.classList.remove("on"); bt.classList.add("on");
+  } else {
+    tp.classList.add("hide"); dish.classList.remove("hide");
+    bt.classList.remove("on"); bd.classList.add("on");
+  }
+  window.scrollTo(0,0);
+}
+
+/* ---------- تشغيل ---------- */
+(function init(){
+  var sel=document.getElementById("satSel");
+  SATS.forEach(function(s,i){
+    var o=document.createElement("option");
+    o.value=i; o.textContent=s.n;
+    sel.appendChild(o);
+  });
+  sel.value="0";
+  sel.onchange=function(){st.si=parseInt(sel.value,10); render()};
+
+  document.getElementById("tabDish").onclick=function(){showTab("dish")};
+  document.getElementById("tabTp").onclick=function(){showTab("tp")};
+  document.getElementById("btnCompass").onclick=enableCompass;
+  document.getElementById("btnLoc").onclick=getLoc;
+  document.getElementById("tpReset").onclick=function(){
+    marks={}; try{localStorage.setItem(markKey,"{}")}catch(e){}
+    buildTp();
+  };
+
+  var decl=document.getElementById("decl");
+  var savedDecl=parseFloat(localStorage.getItem("satDecl_v1"));
+  if(!isNaN(savedDecl)) st.decl=savedDecl;
+  decl.value=st.decl;
+  decl.oninput=function(){
+    var v=parseFloat(decl.value); if(isNaN(v))return;
+    st.decl=v; try{localStorage.setItem("satDecl_v1",String(v))}catch(e){}
+    render();
+  };
+
+  var hr=document.getElementById("hRange"), hv=document.getElementById("hVal");
+  hr.oninput=function(){
+    st.heading=parseFloat(hr.value)||0; st.manual=true;
+    hv.textContent=Math.round(st.heading)+"°";
+    render();
+  };
+
+  var q=new URLSearchParams(location.search);
+  if(q.has("h")){
+    st.heading=(parseFloat(q.get("h"))||0)%360; st.manual=true;
+    hr.value=st.heading; hv.textContent=Math.round(st.heading)+"°";
+  }
+  if(q.has("lat")&&q.has("lon")){
+    st.lat=parseFloat(q.get("lat")); st.lon=parseFloat(q.get("lon")); st.realLoc=true;
+  }
+
+  buildTp();
+  locText();
+  render();
+  if(location.hash==="#tp") showTab("tp");
+  window.addEventListener("hashchange",function(){showTab(location.hash==="#tp"?"tp":"dish")});
+  if(!q.has("lat")) getLoc();
+  if(!q.has("h")) setTimeout(function(){
+    if(!st.hasHeading) document.getElementById("manualBox").classList.remove("hide");
+  },2500);
+
+  if("serviceWorker" in navigator){
+    window.addEventListener("load",function(){
+      navigator.serviceWorker.register("sat-sw.js",{scope:"./sat.html"}).catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>
