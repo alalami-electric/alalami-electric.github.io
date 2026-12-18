@@ -1,0 +1,26 @@
+name: sync sat app 3
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: chk
+        run: echo "html=$(ls sat-new*.html 2>/dev/null | head -1)" >> "$GITHUB_OUTPUT"
+      - if: steps.chk.outputs.html != ''
+        run: |
+          set -x
+          cp "${{ steps.chk.outputs.html }}" sat.html
+          for f in sat-sw-new*.js; do [ -e "$f" ] && cp "$f" sat-sw.js; done
+          rm -f sat-new*.html sat-sw-new*.js
+          git config user.name "alalami-electric"
+          git config user.email "alalami-electric@users.noreply.github.com"
+          git add -A
+          git commit -m "تحديث service worker تطبيق ضبط الطبق (مسح الكاش محصور في sat-*)"
+          git push origin HEAD:main
