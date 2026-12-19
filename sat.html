@@ -111,6 +111,27 @@ button.big.sm{font-size:13.5px;padding:11px 8px;background:#181818}
 .tp.no{background:#2a1212}
 .tp.no .f{color:#ff8a8a}
 .tp.no button{background:#ff5252;color:#2a0000;border-color:#ff5252}
+.refcard{background:#141005;border:1px solid #3d2c07;border-radius:16px;padding:12px;margin:8px 0 4px}
+.reftop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.reftop span{font-size:13px;font-weight:900;color:var(--acc)}
+.reftop button{font:inherit;font-size:12px;font-weight:800;background:#241c07;color:var(--acc);border:1px solid #4a3708;
+ border-radius:10px;padding:8px 12px;cursor:pointer}
+.reffreq{font-size:clamp(34px,11vw,46px);font-weight:900;letter-spacing:-1px;line-height:1.1;margin:4px 0 0;font-variant-numeric:tabular-nums}
+.refmeta{font-size:13px;font-weight:800;color:#d8d2c0;margin-bottom:8px}
+.refsteps{margin:0;padding-inline-start:18px;font-size:12.5px;line-height:1.9;color:#c9c4b6;font-weight:700}
+.refsteps b{color:#fff}
+.picker{position:fixed;inset:0;z-index:60;background:#000d;display:flex;align-items:flex-end}
+.pickin{background:#111;border-top-left-radius:20px;border-top-right-radius:20px;width:100%;max-height:82vh;display:flex;flex-direction:column}
+.pickhead{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);
+ font-size:14px;font-weight:900;color:#fff}
+.pickhead button{font:inherit;font-size:13px;font-weight:800;background:#1e1e1e;color:#ddd;border:1px solid var(--line);
+ border-radius:10px;padding:8px 14px;cursor:pointer}
+.picklist{overflow:auto;padding:6px 10px 16px}
+.pickrow{display:flex;align-items:center;gap:10px;padding:11px 8px;border-bottom:1px solid #1e1e1e;cursor:pointer}
+.pickrow .pf{font-size:17px;font-weight:900;width:76px;font-variant-numeric:tabular-nums}
+.pickrow .pm{font-size:12.5px;color:var(--dim);font-weight:700;flex:1}
+.pickrow.on .pf{color:var(--acc)}
+.pickrow .tag{font-size:11px;font-weight:800;color:#00220f;background:var(--ok);border-radius:8px;padding:3px 7px}
 .sats3{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin:8px 0 4px}
 .sats3 h3{margin:0 0 6px;font-size:13px;color:var(--acc);font-weight:800;line-height:1.5}
 .sats3 table{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -131,6 +152,13 @@ footer{text-align:center;font-size:11.5px;color:#5f646a;margin-top:16px;line-hei
   <p>اضغط «ابدأ» عشان نطلب إذن البوصلة والموقع، ونشغّل الصوت والاهتزاز.<br>
   أول ما الموبايل يوقف على الاتجاه الصح هيطلع لك تنبيه أخضر «صح» بصوت واهتزاز.</p>
   <button class="mini" id="startManual">ابدأ من غير بوصلة (ظبط باليد)</button>
+</div>
+
+<div id="refPick" class="picker hide">
+  <div class="pickin">
+    <div class="pickhead"><span>اختار التردد الأضعف عندك</span><button id="refPickClose">إغلاق</button></div>
+    <div class="picklist" id="refPickList"></div>
+  </div>
 </div>
 
 <div id="okOv" class="hide">
@@ -175,6 +203,17 @@ footer{text-align:center;font-size:11.5px;color:#5f646a;margin-top:16px;line-hei
     <h3>التلاتة على وضع واحد — طبق واحد ولاقط واحد</h3>
     <table id="sats3t"></table>
     <div class="cap">اضبط على الأرقام اللي فوق. الفرق بين التلاتة أقل من درجة واحدة في الاتجاه والارتفاع، وأقل من درجة في لفّة الـLNB، فبينزلوا كلهم على نفس الطبق ونفس اللاقط.</div>
+  </div>
+
+  <div class="refcard">
+    <div class="reftop"><span>تردد الضبط (الأضعف)</span><button id="refChange">غيّر التردد</button></div>
+    <div class="reffreq" id="refFreq">11219</div>
+    <div class="refmeta" id="refMeta">--</div>
+    <ol class="refsteps">
+      <li>حط الرسيفر على التردد ده وشوف شريط الإشارة.</li>
+      <li>حرّك الطبق بالراحة (اتجاه + ارتفاع) لحد ما الإشارة تطلع.</li>
+      <li>بعدها ظبط <b>لفّة الـLNB</b> لحد ما الإشارة تبقى أقوى، وراجع الباقي تأكيد.</li>
+    </ol>
   </div>
 
   <div class="note" style="background:#1a1206;border:1px solid #3d2c07;border-radius:14px;padding:11px 12px">
@@ -395,6 +434,38 @@ function checkTarget(known,diff,r){
   if(pg) pg.className=inTol?"ontarget":"";
   if(inTol && !st.onTarget){ st.onTarget=true; beep(); buzz(); showOk(r); }
   else if(st.onTarget && (!known || Math.abs(diff)>TOL_OUT)){ st.onTarget=false; }
+}
+
+/* تردد الضبط */
+function refRender(){
+  var f=wiz.ref||11219, sr=27500;
+  TPS.forEach(function(t){ if(t[0]===f) sr=t[1]; });
+  var p=POL[f], pn=p==="H"?"أفقي (H)":(p==="V"?"عمودي (V)":"قطبية غير معروفة");
+  var a=document.getElementById("refFreq"), b=document.getElementById("refMeta");
+  if(a) a.textContent=f;
+  if(b) b.textContent=pn+" · معدل الترميز "+sr+(marks[f]===1?" · علّمته: إشارة تمام":"");
+}
+function buildPick(){
+  var box=document.getElementById("refPickList");
+  if(!box) return;
+  var h="";
+  TPS.forEach(function(t){
+    var f=t[0], sr=t[1], p=POL[f];
+    var pn=p==="H"?"أفقي":(p==="V"?"عمودي":"—");
+    var on=((wiz.ref||11219)===f);
+    h+="<div class='pickrow"+(on?" on":"")+"' data-f='"+f+"'><div class='pf'>"+f+"</div>"+
+       "<div class='pm'>"+pn+" · "+sr+"</div>"+
+       (marks[f]===1?"<span class='tag'>تمام</span>":"")+
+       (on?"<span class='tag'>المرجع</span>":"")+"</div>";
+  });
+  box.innerHTML=h;
+  Array.prototype.forEach.call(box.querySelectorAll(".pickrow"),function(r){
+    r.onclick=function(){
+      wiz.ref=parseInt(r.getAttribute("data-f"),10);
+      wiz.i=0; wizSave(); refRender(); wizRender(); buildTp();
+      document.getElementById("refPick").classList.add("hide");
+    };
+  });
 }
 
 /* جدول التلاتة */
@@ -636,7 +707,7 @@ function wizMark(v){
   marks[f]=(marks[f]===v?0:v);
   if(!marks[f]) delete marks[f];
   if(v===1 && !wiz.ref) wiz.ref=f;
-  saveMarks(); wizSave(); tick(); try{if(navigator.vibrate) navigator.vibrate(60)}catch(e){}
+  saveMarks(); wizSave(); tick(); refRender(); try{if(navigator.vibrate) navigator.vibrate(60)}catch(e){}
   if(wiz.i<TPS.length-1) wiz.i++;
   wizSave();
   wizRender(); buildTp();
@@ -735,6 +806,14 @@ function startApp(manual){
     });
   })();
 
+  document.getElementById("refChange").onclick=function(){
+    buildPick();
+    document.getElementById("refPick").classList.remove("hide");
+  };
+  document.getElementById("refPickClose").onclick=function(){
+    document.getElementById("refPick").classList.add("hide");
+  };
+
   document.getElementById("startBtn").onclick=function(){ startApp(false); };
   document.getElementById("startManual").onclick=function(){ startApp(true); };
   document.getElementById("okDismiss").onclick=function(){
@@ -743,6 +822,7 @@ function startApp(manual){
   };
 
   buildTp();
+  refRender();
   wizRender();
   locText();
   render();
