@@ -1,8 +1,8 @@
-/* Al-Alami Design — 6-shape build. Offline shell scoped to /design6/ only.
+/* Al-Alami Design — gallery+new designs build. Offline shell scoped to /design6/ only.
    Network-first: an updated file on the server shows up on the next open,
    and the cached copy is used when there is no connection. */
 const PREFIX='alalami-design6-';
-const C=PREFIX+'v1';
+const C=PREFIX+'v2';
 const SHELL=['./','./index.html','./manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(
