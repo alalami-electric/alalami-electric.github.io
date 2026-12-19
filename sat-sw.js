@@ -1,7 +1,7 @@
 /* ضبط الطبق — service worker (بيخدم /sat.html بس) */
-var CACHE = "sat-v4";
-var ASSETS = ["./sat.html", "./sat.webmanifest"];
-var MINE = ["/sat.html", "/sat.webmanifest"];
+var CACHE = "sat-v5";
+var ASSETS = ["./sat.html", "./sat.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
+var MINE = ["/sat.html", "/sat.webmanifest", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
