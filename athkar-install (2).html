@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تثبيت تطبيق أذكار وقرآن</title>
+<link rel="manifest" href="athkar.webmanifest">
+<meta name="theme-color" content="#080d0b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="أذكار وقرآن">
+<style>
+html,body{margin:0;height:100%;background:#080d0b;color:#f0ead9;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+.wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;box-sizing:border-box;text-align:center}
+.badge{width:132px;height:132px;border-radius:30px;background:#0e1713;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+h1{font-size:22px;margin:18px 0 6px;font-weight:800}
+p{font-size:15px;line-height:1.9;color:#a9b5ad;margin:6px 0;max-width:420px}
+button{margin-top:18px;background:#d9b36a;color:#12180f;border:0;border-radius:15px;padding:15px 28px;font-size:17px;font-weight:800;font-family:inherit}
+button:disabled{opacity:.45}
+.steps{margin-top:14px;font-size:14px;color:#8b978f;line-height:1.9}
+a{color:#d9b36a}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="badge">
+    <svg width="94" height="94" viewBox="0 0 200 200" aria-hidden="true">
+      <g fill="none" stroke="#d9b36a" stroke-width="3" stroke-linejoin="round">
+        <path d="M100 12 L126.5 62.5 L181 74 L142 114 L150 168 L100 143 L50 168 L58 114 L19 74 L73.5 62.5 Z"/>
+        <path d="M100 55 L113 87 L145 100 L113 113 L100 145 L87 113 L55 100 L87 87 Z" stroke-width="2"/>
+      </g>
+    </svg>
+  </div>
+  <h1>تطبيق أذكار وقرآن</h1>
+  <p>ثبّت التطبيق على شاشتك الرئيسية، وهيفتح زي أي تطبيق ويشتغل من غير نت.</p>
+  <button id="btn" disabled>تثبيت التطبيق</button>
+  <div class="steps">لو الزر مش ظاهر: من قائمة المتصفح ⋮ اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق».</div>
+  <p style="margin-top:18px"><a href="./athkar.html">افتح التطبيق من غير تثبيت</a></p>
+</div>
+<script>
+var dp=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;var b=document.getElementById('btn');b.disabled=false;b.onclick=function(){dp.prompt();dp=null;b.disabled=true;b.textContent='تم';};});
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./athkar-sw.js',{scope:'./athkar.html'}).catch(function(){});});}
+</script>
+</body>
+</html>
