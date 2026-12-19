@@ -1,5 +1,5 @@
 /* أذكار وقرآن — service worker (بيخدم /athkar.html وبس) */
-var CACHE = "athkar-v1";
+var CACHE = "athkar-v2";
 var ASSETS = ["./athkar.html", "./athkar.webmanifest"];
 var MINE = ["/athkar.html", "/athkar.webmanifest"];
 
