@@ -856,7 +856,7 @@ function wlGeo(){const s=WL,m=Math.min(s.m,s.W/2-5),span=Math.max(1,s.W-2*m),n=s
  if(n===1)pos.push(s.W/2);else for(let i=0;i<n;i++)pos.push(m+span*i/(n-1));
  return{pos:pos,gap:n>1?span/(n-1):0,m:m,len:Math.min(s.len,s.H-s.top)}};
 function wlSVG(){const s=WL,G=wlGeo(),pd=10,w=s.W+pd*2,h=s.H+pd*2,fs=Math.max(9,s.W/26);
- let o=`<svg viewBox="${-pd} ${-pd} ${w} ${h}" style="width:100%;max-height:330px;background:#0b1a44;border-radius:10px;display:block">`;
+ let o=`<svg viewBox="${-pd} ${-pd} ${w} ${h}" style="width:100%;height:330px;background:#0b1a44;border-radius:10px;display:block">`;
  o+=`<rect x="0" y="0" width="${s.W}" height="${s.H}" fill="#101c3a" stroke="#2a4390" stroke-width="1.4"/>`;
  G.pos.forEach(x=>{o+=`<line x1="${x}" y1="${s.top}" x2="${x}" y2="${s.top+G.len}" stroke="#ffc324" stroke-width="3" stroke-linecap="round"/>`});
  o+=`<text x="${s.W/2}" y="${s.H+pd*0.72}" fill="#6f82c4" font-size="${fs}" text-anchor="middle">عرض الحيطة ${Math.round(s.W)} سم × ارتفاع ${Math.round(s.H)} سم</text>`;
@@ -909,7 +909,7 @@ function shlGeo(){const s=SH,W=s.W,n=s.n;const pos=[];let gap=0,side=0;
    for(let i=0;i<n;i++)pos.push(n>1?side+span*i/(n-1):W/2)}
  return{pos:pos,gap:gap,side:side,len:s.len,tot:pos.length*s.len}}
 function shlSVG(){const s=SH,G=shlGeo(),pd=Math.max(16,s.W*0.05),w=s.W+pd*2,h=s.H+pd*2.1,fs=Math.max(9,s.W/30);
- let o='<svg viewBox="'+(0-pd)+' '+(0-pd)+' '+w+' '+h+'" style="width:100%;max-height:340px;background:#0b1a44;border-radius:10px;display:block">';
+ let o='<svg viewBox="'+(0-pd)+' '+(0-pd)+' '+w+' '+h+'" style="width:100%;height:330px;background:#0b1a44;border-radius:10px;display:block">';
  o+='<rect x="0" y="0" width="'+s.W+'" height="'+s.H+'" fill="#101c3a" stroke="#2a4390" stroke-width="1.4"/>';
  G.pos.forEach(x=>{o+='<line x1="'+x+'" y1="'+s.top+'" x2="'+x+'" y2="'+(s.top+G.len)+'" stroke="#ffc324" stroke-width="3.4" stroke-linecap="round"/>'});
  const dy=s.H+pd*0.5;
