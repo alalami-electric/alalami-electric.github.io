@@ -156,6 +156,17 @@ button.big.sm{font-size:13.5px;padding:11px 8px;background:#181818}
 #instHelp b{color:#fff}
 #instHelp button{margin-top:14px;width:100%;font:inherit;font-size:15px;font-weight:800;background:#1e1e1e;color:#fff;
  border:1px solid var(--line);border-radius:13px;padding:12px;cursor:pointer}
+.modes{display:flex;gap:6px;background:#141414;border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:10px}
+.modes button{flex:1;font:inherit;font-size:13.5px;font-weight:800;border:0;background:transparent;color:var(--dim);
+ padding:11px 6px;border-radius:11px;cursor:pointer}
+.modes button.on{background:var(--acc);color:#000}
+.hcard{background:#0d1a2b;border:1px solid #17334d;border-radius:16px;padding:12px;margin:8px 0 4px}
+.hrow{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:#9fc4e8}
+.hrow b{font-size:clamp(26px,8vw,34px);font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+.hcmd{text-align:center;font-size:clamp(22px,7vw,30px);font-weight:900;margin:4px 0 2px;color:var(--acc)}
+.hcmd.ok{color:var(--ok)}
+.hsub{text-align:center;font-size:12.5px;color:#9aa0a6;font-weight:700;margin-bottom:10px}
+.hnote{font-size:11.5px;color:#8b93a0;line-height:1.75;margin-top:9px;text-align:center}
 .sats3{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin:8px 0 4px}
 .sats3 h3{margin:0 0 6px;font-size:13px;color:var(--acc);font-weight:800;line-height:1.5}
 .sats3 table{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -224,6 +235,11 @@ footer{text-align:center;font-size:11.5px;color:#5f646a;margin-top:16px;line-hei
 <main id="pageDish">
   <select id="satSel" class="sel"></select>
 
+  <div class="modes">
+    <button id="modeHand" class="on">في اليد</button>
+    <button id="modeHolder">على حامل العدسة</button>
+  </div>
+
   <div class="compasswrap" id="compassWrap">
     <svg id="dial" viewBox="0 0 320 320" aria-hidden="true">
       <g id="ring"></g>
@@ -238,6 +254,16 @@ footer{text-align:center;font-size:11.5px;color:#5f646a;margin-top:16px;line-hei
 
   <div class="cmd" id="cmd">--</div>
   <div class="sub" id="sub">شغّل البوصلة الأول</div>
+
+  <div id="holderBox" class="hide">
+    <div class="hcard">
+      <div class="hrow"><span>ارتفاع الطبق دلوقتي</span><b id="hEl">--</b></div>
+      <div class="hcmd" id="hCmd">--</div>
+      <div class="hsub" id="hSub">--</div>
+      <button class="big acc" id="hZero">صفّر هنا (والطبق مضبوط)</button>
+      <div class="hnote">ثبّت الموبايل كويس على حامل العدسة وما تحركوش. الحساسات دي مساعدة مش مقياس احترافي — الحكم النهائي إشارة الرسيفر.</div>
+    </div>
+  </div>
 
   <div class="grid">
     <div class="card"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2.6 15.4 12 12 10.2 8.6 12z" fill="#ffffff" stroke="none"/><path d="M12 21.4 9 13.4 12 15 15 13.4z" fill="#7a7a7a" stroke="none"/><circle cx="12" cy="12" r="1.9" fill="#ffd000" stroke="none"/></svg><span>اتجاه القمر</span><b id="az">--<small>°</small></b></div>
@@ -288,7 +314,7 @@ footer{text-align:center;font-size:11.5px;color:#5f646a;margin-top:16px;line-hei
     </div>
   </details>
 
-  <footer>لفّة الـLNB بتتحسب وانت واقف ورا الطبق ووشك ناحية القمر.<br>العالمي للكهرباء · نسخة ٢.٠</footer>
+  <footer>لفّة الـLNB بتتحسب وانت واقف ورا الطبق ووشك ناحية القمر.<br>العالمي للكهرباء · نسخة ٢.١</footer>
 </main>
 
 <main id="pageTp" class="hide">
@@ -363,8 +389,13 @@ var TPS=[[10727,27500],[10815,27500],[10892,27500],[10971,27500],[11013,27500],[
 var DEF_LAT=30.6800, DEF_LON=30.9434;   /* كفر الشرفا الغربي — مركز تلا، المنوفية */
 
 /* ---------- حالة ---------- */
+var holder={on:false,zeros:{}};
+try{var _hd=JSON.parse(localStorage.getItem("satHolder_v1")||"null"); if(_hd){holder.on=!!_hd.on; holder.zeros=_hd.zeros||{};}}catch(e){}
+function holderSave(){try{localStorage.setItem("satHolder_v1",JSON.stringify(holder))}catch(e){}}
+function holderZero(){return holder.zeros[String(sat().lon)]||null;}
+
 var st={
- lat:DEF_LAT, lon:DEF_LON, realLoc:false,
+ lat:DEF_LAT, lon:DEF_LON, realLoc:false, pitch:0, hasPitch:false,
  si:0, heading:0, hasHeading:false, manual:false, noCompass:false,
  decl:4.5
 };
@@ -467,20 +498,63 @@ function beep(){
 function buzz(){ try{ if(navigator.vibrate) navigator.vibrate([150,90,150,90,340]); }catch(e){} }
 
 var showOkT=null;
-function showOk(r){
+function showOk(r,pErr){
   var o=document.getElementById("okOv");
+  var elTxt=(pErr!==null&&pErr!==undefined)?(r.el+pErr).toFixed(1):r.el.toFixed(1);
   document.getElementById("okInfo").textContent=
-    "اتجاه "+Math.round(r.az)+"° · ارتفاع "+r.el.toFixed(1)+"° · LNB "+Math.abs(r.skew).toFixed(0)+"°";
+    "اتجاه "+Math.round(r.az)+"° · ارتفاع "+elTxt+"° · LNB "+Math.abs(r.skew).toFixed(0)+"°";
   o.classList.remove("hide");
   if(showOkT) clearTimeout(showOkT);
   showOkT=setTimeout(function(){o.classList.add("hide")},4200);
 }
-function checkTarget(known,diff,r){
-  var inTol=known && Math.abs(diff)<=TOL;
+function checkTarget(known,diff,r,pErr){
+  var okEl = (pErr===null) || (Math.abs(pErr)<=PITCH_TOL);
+  var inTol=known && Math.abs(diff)<=TOL && okEl;
   var pg=document.getElementById("pageDish");
   if(pg) pg.className=inTol?"ontarget":"";
-  if(inTol && !st.onTarget){ st.onTarget=true; beep(); buzz(); showOk(r); }
-  else if(st.onTarget && (!known || Math.abs(diff)>TOL_OUT)){ st.onTarget=false; }
+  if(inTol && !st.onTarget){ st.onTarget=true; beep(); buzz(); showOk(r,pErr); }
+  else if(st.onTarget && (!known || Math.abs(diff)>TOL_OUT || !okEl)){ st.onTarget=false; }
+}
+
+/* وضع حامل العدسة */
+function holderUI(r,pErr,inHolder,hz){
+  var box=document.getElementById("holderBox");
+  if(!box) return;
+  box.className = holder.on ? "" : "hide";
+  document.getElementById("modeHand").className = holder.on?"":"on";
+  document.getElementById("modeHolder").className = holder.on?"on":"";
+  if(!holder.on) return;
+
+  var elEl=document.getElementById("hEl"), cmd=document.getElementById("hCmd"), sub=document.getElementById("hSub");
+  var zbtn=document.getElementById("hZero");
+
+  if(!st.hasPitch){
+    elEl.textContent="--";
+    cmd.className="hcmd"; cmd.textContent="ميل الموبايل مش متاح";
+    sub.textContent="الموبايل ده مش بيبعت ميل — استخدم الأرقام والظبط باليد";
+    zbtn.classList.add("hide");
+    return;
+  }
+  if(!hz){
+    elEl.textContent=(st.pitch).toFixed(1)+"°";
+    cmd.className="hcmd"; cmd.textContent="لسه ما اتعايرش";
+    sub.textContent="ثبّت الموبايل على حامل العدسة، وخلّي الطبق على الارتفاع الصح، وبعدين اضغط «صفّر هنا».";
+    zbtn.classList.remove("hide"); zbtn.textContent="صفّر هنا (والطبق مضبوط)";
+    return;
+  }
+  zbtn.classList.remove("hide");
+  var curEl=r.el+pErr;
+  elEl.textContent=curEl.toFixed(1)+"°";
+  var d=Math.abs(pErr);
+  if(d<=PITCH_TOL){
+    cmd.className="hcmd ok"; cmd.textContent="الارتفاع تمام ✓";
+    sub.textContent="المطلوب "+r.el.toFixed(1)+"° — انت على "+curEl.toFixed(1)+"°";
+  } else {
+    cmd.className="hcmd";
+    cmd.textContent=(pErr<0?"ارفع ":"نزّل ")+d.toFixed(1)+"°";
+    sub.textContent="المطلوب "+r.el.toFixed(1)+"° — انت على "+curEl.toFixed(1)+"°";
+  }
+  zbtn.textContent="إعادة الصفر (لو ركّبته من جديد)";
 }
 
 /* تردد الضبط */
@@ -530,9 +604,18 @@ function fillSats3(){
   var t=document.getElementById("sats3t"); if(t) t.innerHTML=h;
 }
 
+var PITCH_TOL=1.0;   /* هامش ارتفاع الطبق في وضع الحامل */
+
 function render(){
   var r=look(st.lat,st.lon,sat().lon);
+  var hz=holderZero();
+  var inHolder=holder.on && hz && st.hasPitch;
   var trueH=st.heading;
+  var pErr=null;
+  if(inHolder){
+    trueH=norm360(r.az+norm180(st.heading-hz.h));   /* نشيل ميل التركيب */
+    pErr=st.pitch-hz.p;                              /* الفرق في الميل */
+  }
   var diff=norm180(r.az-trueH);
 
   document.getElementById("az").innerHTML=Math.round(r.az)+"<small>°</small>";
@@ -544,7 +627,8 @@ function render(){
   var known=st.manual||st.hasHeading;
   var dialH=known?trueH:0;
   fillSats3();
-  checkTarget(known,diff,r);
+  checkTarget(known,diff,r,pErr);
+  holderUI(r,pErr,inHolder,hz);
   document.getElementById("ring").setAttribute("transform","rotate("+(-dialH)+" 160 160)");
   document.getElementById("arrowG").setAttribute("transform","rotate("+(r.az-dialH)+" 160 160)");
   document.getElementById("compassWrap").className="compasswrap"+(known?"":" nocmp");
@@ -620,6 +704,10 @@ function readHeading(e,isAbsoluteEvent){
   return null;
 }
 
+function applyPitch(e){
+  if(typeof e.beta==="number" && isFinite(e.beta)){ st.pitch=e.beta; st.hasPitch=true; }
+}
+
 function applyHeading(mag){
   if(H.smooth===null){
     H.smooth=mag;                 /* أول قراءة = الاتجاه الحقيقي، مش صفر */
@@ -636,8 +724,9 @@ function applyHeading(mag){
 }
 
 function onOrient(e,isAbsoluteEvent){
+  applyPitch(e);
   var r=readHeading(e,isAbsoluteEvent);
-  if(!r) return;
+  if(!r){ if(st.hasPitch) render(); return; }
   H.src=r.src;
   applyHeading(r.mag);
 }
@@ -924,6 +1013,15 @@ function startApp(manual){
       box.appendChild(d);
     });
   })();
+
+  document.getElementById("modeHand").onclick=function(){ holder.on=false; holderSave(); render(); };
+  document.getElementById("modeHolder").onclick=function(){ holder.on=true; holderSave(); render(); };
+  document.getElementById("hZero").onclick=function(){
+    if(!st.hasPitch){ return; }
+    holder.zeros[String(sat().lon)]={p:st.pitch,h:st.heading};
+    holderSave(); tick(); try{if(navigator.vibrate) navigator.vibrate(60)}catch(e){}
+    render();
+  };
 
   document.getElementById("refChange").onclick=function(){
     buildPick();
