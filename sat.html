@@ -72,11 +72,73 @@ input[type=number]{width:90px;font:inherit;font-size:15px;padding:8px;border-rad
 .tp.on button{background:var(--ok);color:#00220f;border-color:var(--ok)}
 .tp.hint{box-shadow:inset 3px 0 0 var(--warn)}
 .tp.hint .f:after{content:" •";color:var(--warn)}
+/* start overlay + alarm */
+#startOv{position:fixed;inset:0;z-index:40;background:radial-gradient(circle at 50% 25%,#181300,#000 72%);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:26px;text-align:center}
+#startOv h1{font-size:27px;margin:0;font-weight:900}
+#startOv p{margin:0;font-size:13.5px;color:var(--dim);line-height:1.9;max-width:350px}
+#startBtn{font:inherit;font-size:23px;font-weight:900;background:var(--acc);color:#000;border:0;border-radius:20px;
+ padding:20px 60px;cursor:pointer;box-shadow:0 0 0 7px #ffd00022}
+#startOv .mini{font-size:13px;color:#7b8188;text-decoration:underline;cursor:pointer;background:none;border:0;font-family:inherit}
+#startOv .three{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:#cfd3d8;font-weight:800;
+ background:#121212;border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+#startOv .three i{display:block;font-size:11.5px;color:var(--dim);font-style:normal;font-weight:700;margin-bottom:2px}
+#okOv{position:fixed;inset:0;z-index:50;background:#00c853;color:#00220f;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px}
+#okOv .big{font-size:clamp(66px,23vw,124px);font-weight:900;line-height:1}
+#okOv .t2{font-size:20px;font-weight:900}
+#okOv .t3{font-size:14.5px;font-weight:800;opacity:.82}
+#okOv .dismiss{margin-top:16px;font:inherit;font-size:16px;font-weight:800;background:#00220f;color:#7cffb2;
+ border:0;border-radius:14px;padding:13px 26px;cursor:pointer}
+main.ontarget{box-shadow:inset 0 0 0 3px var(--ok)}
+.wiz{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 12px;margin-bottom:10px}
+.wiznote{background:#0d2417;color:#7cffb2;border:1px solid #12492c;border-radius:11px;padding:8px 10px;
+ font-size:12.5px;font-weight:800;text-align:center;margin-bottom:10px;line-height:1.6}
+.refline{margin-top:8px;text-align:center}
+.refline button{font:inherit;font-size:12.5px;font-weight:800;background:none;border:1px dashed var(--line);
+ color:var(--dim);border-radius:11px;padding:9px 14px;cursor:pointer}
+.wizhead{font-size:13.5px;font-weight:800;color:#e8e8e8;line-height:1.5}
+.wizhead b{color:var(--acc);font-size:15px}
+.wizhead #wizCnt{display:block;font-size:12px;font-weight:800;color:var(--dim);margin-top:3px}
+.wizf{font-size:clamp(40px,13vw,58px);font-weight:900;letter-spacing:-1px;text-align:center;margin:6px 0 0;font-variant-numeric:tabular-nums;line-height:1}
+.wizmeta{text-align:center;font-size:14px;font-weight:800;color:var(--dim);margin:8px 0 10px;line-height:1.7}
+.wizmeta b{color:#fff}
+.wizbar{height:9px;border-radius:9px;background:#1d1d1d;overflow:hidden}
+.wizbar i{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+button.big.okb{background:#00c853;color:#00220f;border-color:#00c853}
+button.big.nob{background:#2a1414;color:#ff8a8a;border-color:#4a2020}
+button.big.sm{font-size:13.5px;padding:11px 8px;background:#181818}
+.tp.no{background:#2a1212}
+.tp.no .f{color:#ff8a8a}
+.tp.no button{background:#ff5252;color:#2a0000;border-color:#ff5252}
+.sats3{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin:8px 0 4px}
+.sats3 h3{margin:0 0 6px;font-size:13px;color:var(--acc);font-weight:800;line-height:1.5}
+.sats3 table{width:100%;border-collapse:collapse;font-size:12.5px}
+.sats3 td{padding:5px 2px;border-bottom:1px solid #1e1e1e;font-weight:700}
+.sats3 tr:last-child td{border-bottom:0}
+.sats3 td.n{color:#e8e8e8}
+.sats3 td.v{font-variant-numeric:tabular-nums;text-align:left;color:#fff}
+.sats3 .cap{font-size:11.5px;color:var(--dim);margin-top:7px;line-height:1.7}
 footer{text-align:center;font-size:11.5px;color:#5f646a;margin-top:16px;line-height:1.8}
 .hide{display:none!important}
 </style>
 </head>
 <body>
+<div id="startOv">
+  <h1>ضبط الطبق</h1>
+  <div class="three" id="startList"><i>التلاتة على وضع واحد — طبق واحد ولاقط واحد</i></div>
+  <button id="startBtn">ابدأ</button>
+  <p>اضغط «ابدأ» عشان نطلب إذن البوصلة والموقع، ونشغّل الصوت والاهتزاز.<br>
+  أول ما الموبايل يوقف على الاتجاه الصح هيطلع لك تنبيه أخضر «صح» بصوت واهتزاز.</p>
+  <button class="mini" id="startManual">ابدأ من غير بوصلة (ظبط باليد)</button>
+</div>
+
+<div id="okOv" class="hide">
+  <div class="big">صح ✓</div>
+  <div class="t2">الموبايل على اتجاه القمر</div>
+  <div class="t3" id="okInfo">--</div>
+  <button class="dismiss" id="okDismiss">تمام</button>
+</div>
 <header>
   <div class="ttl">ضبط الطبق<small id="satName">نايل سات 7° غرب</small></div>
   <div class="tabs">
@@ -109,6 +171,17 @@ footer{text-align:center;font-size:11.5px;color:#5f646a;margin-top:16px;line-hei
     <div class="card"><span>لفّة الـLNB</span><b id="sk">--<small>°</small></b><div class="dir" id="skDir"></div></div>
   </div>
 
+  <div class="sats3" id="sats3">
+    <h3>التلاتة على وضع واحد — طبق واحد ولاقط واحد</h3>
+    <table id="sats3t"></table>
+    <div class="cap">اضبط على الأرقام اللي فوق. الفرق بين التلاتة أقل من درجة واحدة في الاتجاه والارتفاع، وأقل من درجة في لفّة الـLNB، فبينزلوا كلهم على نفس الطبق ونفس اللاقط.</div>
+  </div>
+
+  <div class="note" style="background:#1a1206;border:1px solid #3d2c07;border-radius:14px;padding:11px 12px">
+    <b>أي حركة بترفع تردد وتوطّي التاني.</b> المعيار إن <b>أضعف تردد عندك</b> يثبت على «إشارة تمام»، والقوي ممكن ينزل شوية — مش العكس.<br>
+    <b>لفّة الـLNB بتوازن الأفقي والرأسي:</b> لفّة صغيرة بتظبط الاتنين مع بعض، فحرّكها بالراحة وجرّب.
+  </div>
+
   <div class="row">
     <button class="big acc" id="btnCompass">شغّل البوصلة</button>
     <button class="big" id="btnLoc">حدّث موقعي</button>
@@ -129,16 +202,44 @@ footer{text-align:center;font-size:11.5px;color:#5f646a;margin-top:16px;line-hei
     </div>
   </details>
 
-  <footer>لفّة الـLNB بتتحسب وانت واقف ورا الطبق ووشك ناحية القمر.<br>العالمي للكهرباء · نسخة 1.1</footer>
+  <footer>لفّة الـLNB بتتحسب وانت واقف ورا الطبق ووشك ناحية القمر.<br>العالمي للكهرباء · نسخة ٢.٠</footer>
 </main>
 
 <main id="pageTp" class="hide">
+  <div class="wiz">
+    <div class="wiznote">الطبق بيتحرك مرة واحدة — الباقي تأكيد</div>
+    <div class="wizhead">
+      <span id="wizStep">التردد المرجعي <b>1</b> من 40</span>
+      <span id="wizCnt">ظبطت 0 · مش جاية 0</span>
+    </div>
+    <div class="wizf" id="wizF">--</div>
+    <div class="wizmeta" id="wizMeta">--</div>
+    <div class="wizbar"><i id="wizBar"></i></div>
+    <div class="row" style="margin-top:12px">
+      <button class="big okb" id="wizOk">إشارة تمام ✓</button>
+      <button class="big nob" id="wizNo">مش جاية ✕</button>
+    </div>
+    <div class="row" style="margin-bottom:0">
+      <button class="big sm" id="wizPrev">اللي قبله</button>
+      <button class="big sm" id="wizNext">اللي بعده</button>
+    </div>
+    <div class="refline" id="wizRefLine"><button id="wizSetRef">خلّي ده التردد المرجعي</button></div>
+  </div>
   <div class="tphead">
-    <div class="c">علّم على التردد اللي إشارته جايّة<br><b id="tpCount">0</b> من <span id="tpTotal">40</span> تردد</div>
+    <div class="c">كل الترددات — <b id="tpCount">0</b> من <span id="tpTotal">40</span> ظبطت</div>
     <button class="big" id="tpReset" style="flex:none;padding:10px 12px;font-size:13px">تصفير</button>
   </div>
   <div class="tplist" id="tpList"></div>
-  <div class="note">الترددات دي كلها من ملف قنواتك (10727 ← 12729). <b>11219</b> هو اللي مش جاي عندك — علّم عليه أول ما يظهر.</div>
+  <div class="note" style="background:#0c1725;border:1px solid #16344d;border-radius:14px;padding:11px 12px">
+    <b>خطوة أخيرة على الرسيفر: مدخل واحد وكابل واحد.</b><br>
+    ١) خلّي التلاتة على نفس مدخل DiSEqC (رقم ١) — نايل سات ويوتلسات ٧ أ و٨ ب.<br>
+    ٢) جوّه نفس القمر في الرسيفر، ضيف ترددات يوتلسات ٧ و٨ مع ترددات نايل سات.<br>
+    ٣) بعد كده اعمل <b>بحث أعمى (Blind Scan)</b> على نفس المدخل — بينزّل اللي ناقص لوحده.
+  </div>
+
+  <div class="note">الترددات دي كلها من ملف قنواتك (10727 ← 12729) وعلى <b>٧ لـ٨ غرب</b> (نايل سات + يوتلسات ٧ أ + ٨ ب)، وبيتجمعوا على لاقط واحد.<br>
+  <b>11219</b> هو أضعف واحد عندك (مش جاي)، وهو المرجع الافتراضي.<br>
+  لو حبيت تضيف قمر بعيد (زي ١٣ شرق) — ده مش بيتجمع على نفس اللاقط: عايز <b>لاقط تاني وحامل multi-feed</b>.</div>
   <footer>العالمي للكهرباء · نسخة 1.0</footer>
 </main>
 
@@ -146,9 +247,10 @@ footer{text-align:center;font-size:11.5px;color:#5f646a;margin-top:16px;line-hei
 "use strict";
 /* ---------- بيانات ---------- */
 var SATS=[
- {n:"نايل سات 7° غرب",lon:-7.0},
- {n:"يوتلسات 7.3° غرب",lon:-7.3},
- {n:"يوتلسات 8° غرب",lon:-8.0},
+ {n:"التلاتة مع بعض: نايل سات ٧ + يوتلسات ٧ أ + ٨ ب",lon:-7.0,grp:true},
+ {n:"نايل سات ٧° غرب (٢٠١ / ٣٠١)",lon:-7.0},
+ {n:"يوتلسات ٧ غرب أ · ٧.٣° غرب",lon:-7.3},
+ {n:"يوتلسات ٨ غرب ب · ٨° غرب",lon:-8.0},
  {n:"أموس 4° غرب",lon:-4.0},
  {n:"يوتلسات 5° غرب",lon:-5.0},
  {n:"ثور 0.8° غرب",lon:-0.8},
@@ -172,7 +274,7 @@ var TPS=[[10727,27500],[10815,27500],[10892,27500],[10971,27500],[11013,27500],[
 [12226,27500],[12303,27500],[12380,30000],[12418,30000],[12521,27500],[12563,27500],
 [12604,27500],[12646,27500],[12687,27500],[12729,27500]];
 
-var DEF_LAT=30.7865, DEF_LON=31.0004;   /* طنطا */
+var DEF_LAT=30.6800, DEF_LON=30.9434;   /* كفر الشرفا الغربي — مركز تلا، المنوفية */
 
 /* ---------- حالة ---------- */
 var st={
@@ -237,6 +339,79 @@ var NS="http://www.w3.org/2000/svg";
 /* ---------- تحديث الواجهة ---------- */
 function sat(){return SATS[st.si]}
 
+/* ---------- الصوت والاهتزاز ---------- */
+var TOL=2.0, TOL_OUT=3.5;     /* هامش «صح»: يدخل عند ٢° ويخرج عند ٣.٥° */
+var AC=null;
+function unlockAudio(){
+  try{
+    if(!AC){var C=window.AudioContext||window.webkitAudioContext; if(!C) return; AC=new C();}
+    if(AC.state==="suspended") AC.resume();
+    var o=AC.createOscillator(), g=AC.createGain();
+    g.gain.value=0.0001; o.connect(g); g.connect(AC.destination);
+    o.start(); o.stop(AC.currentTime+0.03);
+  }catch(e){}
+}
+function tick(){
+  if(!AC) return;
+  try{
+    if(AC.state==="suspended") AC.resume();
+    var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();
+    o.type="square"; o.frequency.value=1050;
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(0.18,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.09);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+0.1);
+  }catch(e){}
+}
+function beep(){
+  if(!AC) return;
+  try{
+    if(AC.state==="suspended") AC.resume();
+    var t=AC.currentTime;
+    [0,0.22,0.44].forEach(function(off,i){
+      var o=AC.createOscillator(), g=AC.createGain();
+      o.type="square"; o.frequency.value=(i===2?1180:880);
+      g.gain.setValueAtTime(0.0001,t+off);
+      g.gain.exponentialRampToValueAtTime(0.26,t+off+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+off+0.16);
+      o.connect(g); g.connect(AC.destination); o.start(t+off); o.stop(t+off+0.18);
+    });
+  }catch(e){}
+}
+function buzz(){ try{ if(navigator.vibrate) navigator.vibrate([150,90,150,90,340]); }catch(e){} }
+
+var showOkT=null;
+function showOk(r){
+  var o=document.getElementById("okOv");
+  document.getElementById("okInfo").textContent=
+    "اتجاه "+Math.round(r.az)+"° · ارتفاع "+r.el.toFixed(1)+"° · LNB "+Math.abs(r.skew).toFixed(0)+"°";
+  o.classList.remove("hide");
+  if(showOkT) clearTimeout(showOkT);
+  showOkT=setTimeout(function(){o.classList.add("hide")},4200);
+}
+function checkTarget(known,diff,r){
+  var inTol=known && Math.abs(diff)<=TOL;
+  var pg=document.getElementById("pageDish");
+  if(pg) pg.className=inTol?"ontarget":"";
+  if(inTol && !st.onTarget){ st.onTarget=true; beep(); buzz(); showOk(r); }
+  else if(st.onTarget && (!known || Math.abs(diff)>TOL_OUT)){ st.onTarget=false; }
+}
+
+/* جدول التلاتة */
+var s3key="";
+function fillSats3(){
+  var k=st.lat.toFixed(3)+","+st.lon.toFixed(3);
+  if(k===s3key) return;
+  s3key=k;
+  var rows=[["نايل سات ٧° غرب",-7.0],["يوتلسات ٧ غرب أ",-7.3],["يوتلسات ٨ غرب ب",-8.0]];
+  var h="<tr><td class='n' style='color:#8a8a8a;font-size:11px'>القمر</td><td class='v' style='font-size:11px;color:#8a8a8a'>الاتجاه</td><td class='v' style='font-size:11px;color:#8a8a8a'>الارتفاع</td><td class='v' style='font-size:11px;color:#8a8a8a'>LNB</td></tr>";
+  rows.forEach(function(s){
+    var r=look(st.lat,st.lon,s[1]);
+    h+="<tr><td class='n'>"+s[0]+"</td><td class='v'>"+Math.round(r.az)+"°</td><td class='v'>"+r.el.toFixed(1)+"°</td><td class='v'>"+Math.abs(r.skew).toFixed(0)+"°</td></tr>";
+  });
+  var t=document.getElementById("sats3t"); if(t) t.innerHTML=h;
+}
+
 function render(){
   var r=look(st.lat,st.lon,sat().lon);
   var trueH=st.heading;
@@ -250,6 +425,8 @@ function render(){
 
   var known=st.manual||st.hasHeading;
   var dialH=known?trueH:0;
+  fillSats3();
+  checkTarget(known,diff,r);
   document.getElementById("ring").setAttribute("transform","rotate("+(-dialH)+" 160 160)");
   document.getElementById("arrowG").setAttribute("transform","rotate("+(r.az-dialH)+" 160 160)");
   document.getElementById("compassWrap").className="compasswrap"+(known?"":" nocmp");
@@ -278,8 +455,8 @@ function render(){
   document.getElementById("satName").textContent=sat().n;
 
   var tip=document.getElementById("tipNote");
-  if(Math.abs(sat().lon+7)<0.6){
-    tip.innerHTML="<b>نايل سات 7.0 و يوتلسات 7.3</b> فرقهم 0.3° بس، والطبق بيلقط الاتنين — الفرق بيبان في الترددات الضعيفة زي 11219.";
+  if(sat().grp){
+    tip.innerHTML="<b>نايل سات ٧ + يوتلسات ٧ أ + يوتلسات ٨ ب</b> كلهم على ٧ لـ٨ غرب: الفرق بينهم أقل من درجة واحدة، فطبق واحد ولاقط واحد يستقبلهم كلهم. اللي بيبان فيهم هو الترددات الضعيفة زي 11219.";
   } else {
     tip.innerHTML="";
   }
@@ -290,7 +467,7 @@ function locText(){
   if(st.realLoc){
     el.innerHTML='موقعك: <span dir="ltr">'+st.lat.toFixed(3)+", "+st.lon.toFixed(3)+"</span>";
   } else {
-    el.innerHTML='<span class="badge">موقع افتراضي: طنطا</span><br>اسمح بالموقع عشان الأرقام تبقى مضبوطة على مكانك.';
+    el.innerHTML='<span class="badge">موقع افتراضي: كفر الشرفا الغربي (تلا) — المنوفية</span><br>اسمح بالموقع عشان الأرقام تبقى مضبوطة على مكانك.';
   }
 }
 
@@ -374,6 +551,21 @@ function enableCompass(){
 }
 
 /* ---------- الترددات ---------- */
+/* الاستقطاب (من قوائم قنوات 7°غرب) — اللي مش موجود بيبان «—» وياخده من الرسيفر */
+var POL={10727:"H",10815:"H",10971:"V",11013:"V",11054:"V",11096:"H",11137:"V",11179:"V",11219:"H",
+11258:"H",11296:"H",11411:"H",11449:"H",11565:"H",11641:"H",11680:"H",11766:"H",11842:"H",11919:"H",
+11958:"H",12034:"H",12149:"H",12226:"H",12303:"H",12418:"H",12521:"H",12563:"V",12646:"H",12687:"H"};
+var wiz={i:0,ref:11219};
+var wizKey="satWiz_v1";
+try{var _w=JSON.parse(localStorage.getItem(wizKey)||"null"); if(_w&&typeof _w.i==="number"){wiz.i=_w.i; wiz.ref=_w.ref||null;}}catch(e){}
+function wizSave(){try{localStorage.setItem(wizKey,JSON.stringify(wiz))}catch(e){}}
+/* ترتيب الضبط: التردد المرجعي (الأضعف) الأول، وبعده الباقي */
+function wizOrder(){
+  var ref=wiz.ref||11219, order=[], rest=[];
+  TPS.forEach(function(t,i){ if(t[0]===ref) order.push(i); else rest.push(i); });
+  return order.concat(rest);
+}
+function wizFreq(){ var o=wizOrder(); var k=o[Math.min(wiz.i,o.length-1)]; return TPS[k]; }
 var markKey="satTpMarks_v1";
 var marks={};
 try{marks=JSON.parse(localStorage.getItem(markKey)||"{}")||{}}catch(e){marks={}}
@@ -384,19 +576,21 @@ function buildTp(){
   TPS.forEach(function(tp){
     var f=tp[0], s=tp[1];
     var row=document.createElement("div");
-    row.className="tp"+(marks[f]?" on":"")+(f===11219?" hint":"");
+    row.className="tp"+tpCls(f);
     row.setAttribute("data-f",f);
-    var a=document.createElement("div"); a.className="f"; a.textContent=f;
+    var a=document.createElement("div"); a.className="f";
+    a.textContent=f;
+    if((wiz.ref||11219)===f){a.innerHTML=f+" <span style='font-size:10px;color:#ffd000'>مرجعي</span>";}
     var b=document.createElement("div"); b.className="s"; b.innerHTML="معدل الترميز <b>"+s+"</b>";
     var btn=document.createElement("button");
-    btn.textContent=marks[f]?"إشارة ✓":"علّم";
+    btn.textContent=tpTxt(f);
     btn.onclick=function(){
-      marks[f]=!marks[f];
-      if(!marks[f]) delete marks[f];
-      try{localStorage.setItem(markKey,JSON.stringify(marks))}catch(e){}
-      row.className="tp"+(marks[f]?" on":"")+(f===11219?" hint":"");
-      btn.textContent=marks[f]?"إشارة ✓":"علّم";
-      countTp();
+      var v=marks[f]===1?2:(marks[f]===2?0:1);
+      if(v) marks[f]=v; else delete marks[f];
+      saveMarks();
+      row.className="tp"+tpCls(f);
+      btn.textContent=tpTxt(f);
+      countTp(); wizRender();
     };
     row.appendChild(a); row.appendChild(b); row.appendChild(btn);
     box.appendChild(row);
@@ -404,9 +598,48 @@ function buildTp(){
   document.getElementById("tpTotal").textContent=TPS.length;
   countTp();
 }
+function saveMarks(){try{localStorage.setItem(markKey,JSON.stringify(marks))}catch(e){}}
+function tpCls(f){return marks[f]===1?" on":(marks[f]===2?" no":(f===11219?" hint":""))}
+function tpTxt(f){return marks[f]===1?"تمام ✓":(marks[f]===2?"مش جاية ✕":"علّم")}
 function countTp(){
-  var n=0; for(var k in marks){if(marks[k])n++}
+  var n=0; for(var k in marks){if(marks[k]===1)n++}
   document.getElementById("tpCount").textContent=n;
+}
+
+/* ---------- ضبط الترددات واحد واحد ---------- */
+function wizRender(){
+  var tot=TPS.length;
+  if(wiz.i>tot-1) wiz.i=tot-1;
+  if(wiz.i<0) wiz.i=0;
+  var cur=wizFreq(), f=cur[0], sr=cur[1];
+  var isRef=(wiz.ref||11219)===f;
+  document.getElementById("wizStep").innerHTML=
+    (isRef?"التردد المرجعي (الأضعف) ":"تأكيد ")+"<b>"+(wiz.i+1)+"</b> من "+tot;
+  document.getElementById("wizF").textContent=f;
+  var p=POL[f], pn = p==="H"?"أفقي (H)":(p==="V"?"عمودي (V)":"مش معروف — شوفه في الرسيفر");
+  document.getElementById("wizMeta").innerHTML=
+    "الاستقطاب <b>"+pn+"</b> · معدل الترميز <b>"+sr+"</b>"+
+    (isRef?"<br><span style=\"color:#ffd000\">ده أضعف تردد عندك — عليه توازن الطبق والـskew</span>"
+           :"<br><span style=\"color:#9aa0a6\">تأكيد بس — الطبق ثابت زي ما هو</span>")+
+    (f===11219?"<br><span style=\"color:#ff8a00;font-weight:900\">ده اللي مش جاي عندك</span>":"")+
+    (marks[f]===1?"<br><span style=\"color:#00e676\">علّمته: إشارة تمام</span>":"")+
+    (marks[f]===2?"<br><span style=\"color:#ff8a8a\">علّمته: مش جاية</span>":"");
+  var ok=0,no=0; for(var k in marks){if(marks[k]===1)ok++;else if(marks[k]===2)no++;}
+  document.getElementById("wizCnt").textContent="ظبطت "+ok+" · مش جاية "+no;
+  document.getElementById("wizBar").style.width=Math.round(((ok+no)/tot)*100)+"%";
+  document.getElementById("wizRefLine").className="refline"+(isRef?" hide":"");
+  document.getElementById("wizPrev").style.opacity=wiz.i===0?0.4:1;
+  document.getElementById("wizNext").style.opacity=wiz.i===tot-1?0.4:1;
+}
+function wizMark(v){
+  var f=wizFreq()[0];
+  marks[f]=(marks[f]===v?0:v);
+  if(!marks[f]) delete marks[f];
+  if(v===1 && !wiz.ref) wiz.ref=f;
+  saveMarks(); wizSave(); tick(); try{if(navigator.vibrate) navigator.vibrate(60)}catch(e){}
+  if(wiz.i<TPS.length-1) wiz.i++;
+  wizSave();
+  wizRender(); buildTp();
 }
 
 /* ---------- تبويبات ---------- */
@@ -421,6 +654,20 @@ function showTab(which){
     bt.classList.remove("on"); bd.classList.add("on");
   }
   window.scrollTo(0,0);
+}
+
+/* ---------- بدء ---------- */
+function startApp(manual){
+  document.getElementById("startOv").classList.add("hide");
+  unlockAudio();                 /* لازم لمسة من المستخدم عشان الصوت يشتغل على أندرويد */
+  if(manual){
+    st.manual=true;
+    document.getElementById("manualBox").classList.remove("hide");
+    getLoc(); render(); return;
+  }
+  enableCompass();
+  getLoc();
+  render();
 }
 
 /* ---------- تشغيل ---------- */
@@ -439,9 +686,14 @@ function showTab(which){
   document.getElementById("btnCompass").onclick=enableCompass;
   document.getElementById("btnLoc").onclick=getLoc;
   document.getElementById("tpReset").onclick=function(){
-    marks={}; try{localStorage.setItem(markKey,"{}")}catch(e){}
-    buildTp();
+    marks={}; saveMarks(); wiz.i=0;
+    buildTp(); wizRender();
   };
+  document.getElementById("wizOk").onclick=function(){wizMark(1)};
+  document.getElementById("wizNo").onclick=function(){wizMark(2)};
+  document.getElementById("wizPrev").onclick=function(){wiz.i=Math.max(0,wiz.i-1);wizSave();wizRender()};
+  document.getElementById("wizNext").onclick=function(){wiz.i=Math.min(TPS.length-1,wiz.i+1);wizSave();wizRender()};
+  document.getElementById("wizSetRef").onclick=function(){wiz.ref=wizFreq()[0];wiz.i=0;wizSave();wizRender();buildTp()};
 
   var decl=document.getElementById("decl");
   var savedDecl=parseFloat(localStorage.getItem("satDecl_v1"));
@@ -461,6 +713,9 @@ function showTab(which){
   };
 
   var q=new URLSearchParams(location.search);
+  if(q.has("h")||q.has("skipstart")){
+    document.getElementById("startOv").classList.add("hide");
+  }
   if(q.has("h")){
     st.heading=(parseFloat(q.get("h"))||0)%360; st.manual=true;
     hr.value=st.heading; hv.textContent=Math.round(st.heading)+"°";
@@ -469,7 +724,26 @@ function showTab(which){
     st.lat=parseFloat(q.get("lat")); st.lon=parseFloat(q.get("lon")); st.realLoc=true;
   }
 
+  /* قائمة التلاتة على شاشة البداية */
+  (function(){
+    var box=document.getElementById("startList");
+    [["نايل سات ٧° غرب",-7.0],["يوتلسات ٧ غرب أ",-7.3],["يوتلسات ٨ غرب ب",-8.0]].forEach(function(s){
+      var r=look(DEF_LAT,DEF_LON,s[1]);
+      var d=document.createElement("div");
+      d.textContent=s[0]+" · "+Math.round(r.az)+"° / "+r.el.toFixed(1)+"° / "+Math.abs(r.skew).toFixed(0)+"°";
+      box.appendChild(d);
+    });
+  })();
+
+  document.getElementById("startBtn").onclick=function(){ startApp(false); };
+  document.getElementById("startManual").onclick=function(){ startApp(true); };
+  document.getElementById("okDismiss").onclick=function(){
+    document.getElementById("okOv").classList.add("hide");
+    if(showOkT) clearTimeout(showOkT);
+  };
+
   buildTp();
+  wizRender();
   locText();
   render();
   if(location.hash==="#tp") showTab("tp");
@@ -478,6 +752,9 @@ function showTab(which){
   if(!q.has("h")) setTimeout(function(){
     if(!st.hasHeading) document.getElementById("manualBox").classList.remove("hide");
   },2500);
+
+  document.addEventListener("pointerdown",function(){unlockAudio()},{once:true});
+  document.addEventListener("touchstart",function(){unlockAudio()},{once:true});
 
   if("serviceWorker" in navigator){
     window.addEventListener("load",function(){
