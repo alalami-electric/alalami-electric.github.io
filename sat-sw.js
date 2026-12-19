@@ -1,5 +1,5 @@
 /* ضبط الطبق — service worker (بيخدم /sat.html بس) */
-var CACHE = "sat-v3";
+var CACHE = "sat-v4";
 var ASSETS = ["./sat.html", "./sat.webmanifest"];
 var MINE = ["/sat.html", "/sat.webmanifest"];
 
