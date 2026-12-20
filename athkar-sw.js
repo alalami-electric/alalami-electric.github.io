@@ -1,7 +1,9 @@
 /* أذكار وقرآن — service worker (بيخدم /athkar.html وبس) */
-var CACHE = "athkar-v2";
+var CACHE = "athkar-v4";
 var ASSETS = ["./athkar.html", "./athkar.webmanifest"];
 var MINE = ["/athkar.html", "/athkar.webmanifest"];
+/* أصوات الأذان: تتخزن أول مرة تتشغّل، وبعد كده تشتغل من غير نت */
+var AUDIO = ["/athkar-adhan-madinah.mp3", "/athkar-adhan-makkah.mp3", "/athkar-adhan-aaqib.mp3"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
@@ -19,6 +21,21 @@ self.addEventListener("fetch", function (e) {
   if (req.method !== "GET") return;
   var u = new URL(req.url);
   if (u.origin !== self.location.origin) return;
+
+  /* الأذان: الكاش الأول — الصوت مش بيتغير */
+  if (AUDIO.indexOf(u.pathname) > -1) {
+    e.respondWith(caches.open(CACHE).then(function (c) {
+      return c.match(req).then(function (hit) {
+        if (hit) return hit;
+        return fetch(req).then(function (res) {
+          if (res && (res.status === 200 || res.status === 206)) c.put(req, res.clone());
+          return res;
+        });
+      });
+    }));
+    return;
+  }
+
   if (MINE.indexOf(u.pathname) === -1) return;
   if (u.pathname === "/athkar.html") {
     /* الصفحة: الشبكة الأول عشان أي تعديل يوصل فورًا، والكاش لو مفيش نت */
