@@ -629,13 +629,38 @@ function asn(x){return r2d(Math.asin(x))} function acs(x){return r2d(Math.acos(M
 function atn2(y,x){return r2d(Math.atan2(y,x))} function act(x){return r2d(Math.atan(1/x))}
 function jdn(y,m,d){ if(m<=2){y-=1;m+=12;} var A=Math.floor(y/100),B=2-A+Math.floor(A/4);
   return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5; }
-function sunPos(jd){ var D=jd-2451545.0, g=(357.529+0.98560028*D)%360, q=(280.459+0.98564736*D)%360,
-  L=(q+1.915*sn(g)+0.020*sn(2*g))%360, e=23.439-0.00000036*D,
-  RA=atn2(cs(e)*sn(L),cs(L))/15, eqt=q/15-((RA+24)%24), decl=asn(sn(e)*sn(L));
+function fix360(x){ return ((x%360)+360)%360; }
+function fixEq(x){ return ((x+12)%24+24)%24-12; } /* فرق معادلة الزمن يتلفّ على ±١٢ ساعة، مش ٠–٢٤ */
+function sunPos(jd){ var D=jd-2451545.0, g=fix360(357.529+0.98560028*D), q=fix360(280.459+0.98564736*D),
+  L=fix360(q+1.915*sn(g)+0.020*sn(2*g)), e=23.439-0.00000036*D,
+  RA=atn2(cs(e)*sn(L),cs(L))/15, eqt=fixEq(q/15-RA), decl=asn(sn(e)*sn(L));
   return {decl:decl,eqt:eqt}; }
+/* ---------- توقيت القاهرة ثابت في الحساب (مش توقيت الموبايل) ---------- */
+var CAIRO_TZ='Africa/Cairo', _cairoTF=null;
+function cairoParts(ms){ /* الساعة والتاريخ بتوقيت القاهرة للحظة معيّنة */
+  try{
+    if(!_cairoTF) _cairoTF=new Intl.DateTimeFormat('en-GB',{timeZone:CAIRO_TZ,hour12:false,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    var o={}, p=_cairoTF.formatToParts(new Date(ms));
+    for(var i=0;i<p.length;i++) o[p[i].type]=p[i].value;
+    return {y:+o.year,mo:+o.month,d:+o.day,h:(+o.hour)%24,mi:+o.minute,s:+o.second};
+  }catch(e){
+    var t=new Date(ms);
+    return {y:t.getFullYear(),mo:t.getMonth()+1,d:t.getDate(),h:t.getHours(),mi:t.getMinutes(),s:t.getSeconds()};
+  }
+}
+function cairoOffset(ms){ /* فرق القاهرة عن جرينتش بالساعات في اللحظة دي (٢ أو ٣) */
+  var p=cairoParts(ms), asUTC=Date.UTC(p.y,p.mo-1,p.d,p.h,p.mi,p.s);
+  return (asUTC-Math.floor(ms/1000)*1000)/3600000;
+}
+function cairoWall(y,mo,d,h){ /* ساعة على ساعة القاهرة → اللحظة الحقيقية */
+  var ms=Date.UTC(y,mo-1,d)+Math.round(h*3600000), off=cairoOffset(ms), t=ms-off*3600000, off2=cairoOffset(t);
+  if(off2!==off) t=ms-off2*3600000; /* يوم تغيير التوقيت الصيفي */
+  return new Date(t);
+}
 function prayTimes(date){
-  var jd=jdn(date.getFullYear(),date.getMonth()+1,date.getDate())-LOC.lon/(15*24);
-  var sp=sunPos(jd), tz=-date.getTimezoneOffset()/60;
+  var c=cairoParts(date.getTime());
+  var jd=jdn(c.y,c.mo,c.d)-LOC.lon/(15*24);
+  var sp=sunPos(jd), tz=cairoOffset(Date.UTC(c.y,c.mo-1,c.d,10,0,0));
   var dh=12+tz-LOC.lon/15-sp.eqt;
   function T(a){ var x=(-sn(a)-sn(sp.decl)*sn(LOC.lat))/(cs(sp.decl)*cs(LOC.lat)); return acs(x)/15; }
   function Talt(a){ var x=(sn(a)-sn(sp.decl)*sn(LOC.lat))/(cs(sp.decl)*cs(LOC.lat)); return acs(x)/15; }
@@ -644,8 +669,8 @@ function prayTimes(date){
   function RF(x){ return Math.floor(x*60)/60; } /* الفجر لتحت دايمًا: توقف أكل قبل الوقت الحقيقي */
   return {fajr:RF(dh-T(19.5)), sunrise:R(dh-T(0.833)), dhuhr:R(dh), asr:R(dh+Talt(asrAlt)), maghrib:R(dh+T(0.833)), isha:R(dh+T(17.5))};
 }
-function atHour(date,h){ var d=new Date(date.getFullYear(),date.getMonth(),date.getDate()); return new Date(d.getTime()+h*3600000); }
-function fmtT(d){ var h=d.getHours(), m=d.getMinutes(), ap=h<12?'ص':'م', hh=h%12||12; return ar(hh)+':'+ar(('0'+m).slice(-2))+' '+ap; }
+function atHour(date,h){ var c=cairoParts(date.getTime()); return cairoWall(c.y,c.mo,c.d,h); }
+function fmtT(d){ var c=cairoParts(d.getTime()), h=c.h, m=c.mi, ap=h<12?'ص':'م', hh=h%12||12; return ar(hh)+':'+ar(('0'+m).slice(-2))+' '+ap; }
 function hijriToday(date){
   try{ var p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(date), o={};
     p.forEach(function(x){o[x.type]=x.value;}); return {d:+o.day,m:+o.month,y:+o.year}; }catch(e){ return null; }
