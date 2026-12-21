@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef3fb">
+<title>تثبيت ضبط الطبق</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:linear-gradient(180deg,#eef3fb,#dfe9f8);color:#12233d;min-height:100vh;padding:22px 16px 40px}
+.wrap{max-width:520px;margin:0 auto}
+.card{background:#fff;border-radius:22px;padding:22px 18px;box-shadow:0 10px 30px rgba(20,50,100,.10)}
+.top{display:flex;gap:14px;align-items:center}
+.icon{width:72px;height:72px;border-radius:18px;box-shadow:0 6px 16px rgba(20,50,100,.18);flex:0 0 72px}
+h1{margin:0;font-size:22px;line-height:1.3}
+.sub{margin:4px 0 0;color:#5b6f8c;font-size:13px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;margin:20px 0 8px;background:linear-gradient(90deg,#2f7cf6,#1f5fd0);color:#fff;text-decoration:none;font-weight:700;font-size:17px;padding:16px;border-radius:16px;box-shadow:0 8px 20px rgba(47,124,246,.35)}
+.btn small{font-weight:400;font-size:12px;opacity:.9}
+.meta{text-align:center;color:#6b7f9c;font-size:12px;margin-bottom:6px}
+h2{font-size:15px;margin:20px 0 8px}
+ol{margin:0;padding-inline-start:20px;color:#33475f;font-size:14px;line-height:1.9}
+ol b{color:#12233d}
+ul{margin:0;padding-inline-start:20px;color:#33475f;font-size:14px;line-height:1.9}
+.note{margin-top:16px;background:#eef4ff;border:1px solid #d6e3fb;border-radius:14px;padding:12px 14px;font-size:13px;color:#3a5372;line-height:1.8}
+.foot{text-align:center;color:#7d8fa8;font-size:12px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="top">
+      <img class="icon" alt="ضبط الطبق" src="data:image/png;base64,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">
+      <div>
+        <h1>ضبط الطبق</h1>
+        <p class="sub">بوصلة وزوايا الأقمار · العالمي</p>
+      </div>
+    </div>
+
+    <a class="btn" href="Alalami-Dish.apk" download>تحميل التطبيق <small>25 كيلوبايت</small></a>
+    <div class="meta">الإصدار ١.٠ · أندرويد ٥ وأحدث · يشتغل من غير نت</div>
+
+    <h2>طريقة التثبيت</h2>
+    <ol>
+      <li>اضغط <b>تحميل التطبيق</b> من الموبايل.</li>
+      <li>افتح الملف من التنزيلات، ولو ظهر تحذير اختار <b>السماح من هذا المصدر</b>.</li>
+      <li>بعد التثبيت هتلاقي التطبيق باسم <b>ضبط الطبق</b> جنب باقي تطبيقاتك.</li>
+      <li>أول ما يفتح، اسمح له بالموقع عشان الزوايا تتحسب من مكانك بالظبط.</li>
+    </ol>
+
+    <h2>اللي جواه</h2>
+    <ul>
+      <li>بوصلة بحسّاس الموبايل تقولك تلف كام درجة وإنت واقف عند الطبق.</li>
+      <li>٨ أقمار: نايل سات ٧ غرب، ٨ غرب، ٧ شرق، هوت بيرد ١٣، أسترا ١٩.٢، بدر ٢٦، عرب سات ٣٠.٥، تركسات ٤٢.</li>
+      <li>الاتجاه والزاوية عن الأفق محسوبين من مكانك، ومصححين للشمال الحقيقي.</li>
+      <li>١٥ تردد ضبط جاهزين، وكل تردد مكتوب جنبه البولاريتي ومعدل الترميز.</li>
+      <li>شرح الدايزك والعدسة، والفرق بين شريط الجودة والقوة.</li>
+    </ul>
+
+    <div class="note">التطبيق أوفلاين بالكامل — الزوايا والترددات كلها جواه، ومحتاج نت بس أول مرة تنزّل الملف. لو الموبايل مش بيقرا البوصلة، فيه بوصلة يدوية تحركها بإيدك.</div>
+    <div class="foot">العالمي للكهرباء · عبدالرحمن أحمد فتح الله</div>
+  </div>
+</div>
+</body>
+</html>
