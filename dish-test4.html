@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1424">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ضبط الطبق — بوصلة وزوايا الأقمار</title>
+<style>
+  :root{
+    --bg:#0d1424; --bg2:#141d31; --card:#182238; --card2:#1e2a44;
+    --line:#2a3752; --txt:#eef3ff; --dim:#9aa8c4; --dim2:#6f7d99;
+    --acc:#ffc23c; --ok:#37d399; --bad:#ff6b6b;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+    font-family:"Segoe UI","Noto Kufi Arabic","Tahoma",system-ui,sans-serif}
+  body{padding-bottom:84px}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 14px 8px}
+  header{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+  .logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#22304d,#16203a);
+    display:grid;place-items:center;font-size:22px;border:1px solid var(--line)}
+  h1{font-size:19px;margin:0;font-weight:700}
+  .sub{font-size:12px;color:var(--dim);margin-top:2px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+  .loc{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .loc .t{font-size:13px;color:var(--dim)}
+  .loc .v{font-size:15px;font-weight:700;margin-top:3px}
+  button{font-family:inherit;font-size:14px;border-radius:12px;border:1px solid var(--line);
+    background:var(--card2);color:var(--txt);padding:9px 14px;cursor:pointer}
+  button:active{transform:scale(.98)}
+  .btn-acc{background:var(--acc);color:#1a1400;border-color:var(--acc);font-weight:700}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 6px}
+  .chip{flex:0 0 auto;padding:8px 13px;border-radius:999px;background:var(--card2);
+    border:1px solid var(--line);font-size:13px;color:var(--dim);cursor:pointer;white-space:nowrap}
+  .chip.on{background:var(--acc);color:#1a1400;border-color:var(--acc);font-weight:700}
+  .dialbox{position:relative;width:100%;max-width:340px;margin:4px auto 2px}
+  .bigrow{display:flex;gap:10px;margin-top:6px}
+  .big{flex:1;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+  .big .k{font-size:12px;color:var(--dim)}
+  .big .n{font-size:26px;font-weight:800;margin-top:2px;letter-spacing:-.5px}
+  .big .u{font-size:12px;color:var(--dim2)}
+  .hint{margin-top:12px;border-radius:14px;padding:12px;font-size:15px;line-height:1.55;
+    background:#12203a;border:1px solid var(--line);text-align:center}
+  .hint.ok{background:#0f2a22;border-color:#1f5a45;color:#a9f0d3}
+  .hint b{font-size:17px}
+  .tiny{font-size:11.5px;color:var(--dim2);margin-top:10px;line-height:1.6}
+  .srow{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+  .srow:last-child{border-bottom:0}
+  .srow .nm{flex:1}
+  .srow .nm .a{font-size:15px;font-weight:700}
+  .srow .nm .b{font-size:12px;color:var(--dim);margin-top:2px}
+  .srow .ang{text-align:left;font-variant-numeric:tabular-nums}
+  .srow .ang .x{font-size:15px;font-weight:700}
+  .srow .ang .y{font-size:11.5px;color:var(--dim)}
+  .sathead{display:flex;align-items:baseline;justify-content:space-between;margin:16px 0 6px}
+  .sathead .t{font-size:15px;font-weight:700}
+  .sathead .p{font-size:12px;color:var(--dim)}
+  .tp{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+  .tp .r1{display:flex;align-items:center;gap:8px;justify-content:space-between}
+  .freq{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:18px;font-weight:700;letter-spacing:.5px;direction:ltr}
+  .pol{font-size:12px;padding:3px 8px;border-radius:8px;background:#233152;color:#cdd9f5}
+  .badge{font-size:10.5px;padding:3px 8px;border-radius:999px;background:#3a2f0c;color:var(--acc);border:1px solid #5a4712}
+  .tp .r2{font-size:12px;color:var(--dim);margin-top:6px;display:flex;justify-content:space-between;gap:8px}
+  .tp .r2 .nm{color:#cdd9f5}
+  h3{font-size:15px;margin:0 0 8px}
+  .p{font-size:13.5px;line-height:1.85;color:#d7e0f4;margin:0 0 10px}
+  .p b{color:#fff}
+  .li{font-size:13.5px;line-height:1.8;color:#d7e0f4;margin:0 0 6px;padding-right:16px;position:relative}
+  .li:before{content:"•";position:absolute;right:0;color:var(--acc)}
+  .warn{background:#2a1f0e;border:1px solid #4d3a12;border-radius:12px;padding:11px;font-size:13px;line-height:1.75;color:#ffdca0}
+  nav{position:fixed;bottom:0;left:0;right:0;background:#0b1220ee;backdrop-filter:blur(8px);
+    border-top:1px solid var(--line);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;background:none;border:0;border-radius:0;padding:8px 2px 13px;color:var(--dim2);font-size:11px;line-height:1.2}
+  nav button .ic{display:block;font-size:19px;margin-bottom:2px;filter:grayscale(1) opacity(.75)}
+  nav button.on{color:var(--acc)}
+  nav button.on .ic{filter:none}
+  .sheet{position:fixed;inset:0;background:#000a;display:none;z-index:40;align-items:flex-end}
+  .sheet.on{display:flex}
+  .sheet .in{background:var(--bg2);width:100%;max-width:520px;margin:0 auto;border-radius:18px 18px 0 0;
+    padding:16px 16px calc(16px + env(safe-area-inset-bottom));border:1px solid var(--line)}
+  .sheet label{font-size:12px;color:var(--dim);display:block;margin:10px 0 4px}
+  .sheet input{width:100%;padding:11px;border-radius:11px;border:1px solid var(--line);background:var(--card);
+    color:var(--txt);font-size:16px;direction:ltr;text-align:left}
+  .row2{display:flex;gap:10px}
+  .row2>div{flex:1}
+  .sheet .acts{display:flex;gap:10px;margin-top:16px}
+  .sheet .acts button{flex:1}
+  .cities{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .cities button{font-size:12.5px;padding:7px 11px;border-radius:999px}
+  .live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-left:5px;vertical-align:middle}
+  .live.off{background:var(--bad)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">📡</div>
+    <div style="flex:1">
+      <h1>ضبط الطبق</h1>
+      <div class="sub">بوصلة وزوايا الأقمار — تشتغل من غير نت</div>
+    </div>
+  </header>
+
+  <!-- ===== البوصلة ===== -->
+  <section id="tab-compass">
+    <div class="card loc">
+      <div>
+        <div class="t">مكانك</div>
+        <div class="v" id="locTxt">طنطا</div>
+      </div>
+      <button onclick="openSheet()">تغيير</button>
+    </div>
+
+    <div class="chips" id="chips"></div>
+
+    <div class="card" style="padding:10px 12px 14px">
+      <div class="dialbox">
+        <svg id="dial" viewBox="0 0 300 300" width="100%" height="auto" aria-label="بوصلة"></svg>
+      </div>
+      <div class="bigrow">
+        <div class="big"><div class="k">اتجاه القمر</div><div class="n" id="azN">—</div><div class="u">درجة من الشمال</div></div>
+        <div class="big"><div class="k">الزاوية عن الأفق</div><div class="n" id="elN">—</div><div class="u">درجة</div></div>
+      </div>
+      <div class="hint" id="hint">جاهز…</div>
+      <div id="manualWrap" style="display:none;margin-top:12px">
+        <div class="tiny" style="margin:0 0 6px">بوصلة يدوية: حرّك المؤشر لحد اتجاهك من بوصلة عادية (أو من تطبيق بوصلة تاني)</div>
+        <input id="manualH" type="range" min="0" max="359" value="0" style="width:100%;accent-color:#ffc23c">
+        <div class="tiny" style="margin:6px 0 0;text-align:center">اتجاهك: <b id="manualTxt">٠°</b></div>
+      </div>
+      <div class="tiny" id="sensorNote">
+        <span class="live off" id="liveDot"></span><span id="liveTxt">مستني حساس الموبايل… (خلي الموبايل أفقي)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== الأقمار ===== -->
+  <section id="tab-sats" style="display:none">
+    <div class="card" style="padding:6px 12px">
+      <div id="satList"></div>
+    </div>
+    <div class="tiny">الزوايا محسوبة من مكانك الحالي. دوس على أي قمر تشوفه في البوصلة.</div>
+  </section>
+
+  <!-- ===== الترددات ===== -->
+  <section id="tab-tp" style="display:none">
+    <div class="card" style="padding:12px 12px 6px">
+      <div class="p" style="margin:0">الترددات دي أقوى حاجة تستخدمها وأنت بتظبط. أول ما تلقط واحد منها، ظبط على <b>شريط الجودة</b> مش القوة.</div>
+    </div>
+    <div id="tpList"></div>
+  </section>
+
+  <!-- ===== شرح ===== -->
+  <section id="tab-help" style="display:none">
+    <div class="card">
+      <h3>١. الترتيب الصح للضبط</h3>
+      <div class="li">ابدأ بالزاوية عن الأفق: حرّك الطبق لفوق أو لتحت لحد الرقم اللي في التاب الأول.</div>
+      <div class="li">بعدين الاتجاه: لف الطبق يمين أو شمال لحد ما البوصلة تقول «على القمر».</div>
+      <div class="li">بعد كده حرّك ببطء شديد حوالين النقطة دي، وراقب شريط <b>الجودة</b> لحد ما يطلع عالي ويثبت.</div>
+      <div class="li">آخر حاجة: لف العدسة (LNB) شوية يمين أو شمال لحد ما الجودة تزيد أكتر.</div>
+    </div>
+
+    <div class="card">
+      <h3>٢. القوة مش الجودة</h3>
+      <div class="p"><b>القوة (Strength):</b> معناها إن الرسيفر شايف إشارة، حتى لو من قمر تاني أو من الأرض. ممكن تطلع ٨٠٪ والطبق مش على القمر خالص.</div>
+      <div class="p"><b>الجودة (Quality):</b> معناها إن الإشارة مطابقة فعلاً، ودي اللي بتفتح القنوات. <b>ظبط دايماً على الجودة.</b></div>
+      <div class="p">لو الجودة صفر والقوة عالية: أنت على قمر تاني، أو التردد أو معدل الترميز مش مظبوط في الرسيفر.</div>
+    </div>
+
+    <div class="card">
+      <h3>٣. العدسة (LNB)</h3>
+      <div class="p">العدسة هي القطعة اللي على ذراع الطبق، بتحوّل الإشارة من القمر للرسيفر. النوع الشائع «عالمي Universal» وفيه مخرجين أو مخرج واحد.</div>
+      <div class="li">زاوية لف العدسة بتفرق في القنوات الأفقية والرأسية، فجرّب اللف شوية شوية.</div>
+      <div class="li">لو العدسة قديمة أو دخلها مية، الإشارة بتضعف على ترددات كتير.</div>
+    </div>
+
+    <div class="card">
+      <h3>٤. الدايزك (DiSEqC)</h3>
+      <div class="p">الدايزك مفتاح بيركّب في السلك، بيوصل أكتر من عدسة للرسيفر. كل عدسة على مدخل (١ و٢ و٣ و٤).</div>
+      <div class="li">في إعدادات الرسيفر: لكل قمر اختار رقم الدايزك اللي العدسة بتاعته متوصلة عليه.</div>
+      <div class="li">لو الأرقام مش مظبوطة، القمر هيفتح وانت على قمر تاني، أو يطلع «لا توجد إشارة».</div>
+      <div class="li">لو بتظبط طبق لأول مرة، شيل الدايزك من الحكاية الأول وظبط على عدسة واحدة، وبعدين رجّعه.</div>
+    </div>
+
+    <div class="card">
+      <h3>٥. ٧ غرب و٨ غرب على نفس الطبق</h3>
+      <div class="warn">٧ غرب و٨ غرب بينهم درجة واحدة بس. عدستين عاديتين جنب بعض على طبق صغير مش بيمسكوا الاتنين صح: واحدة بتسحب من التانية، والترددات الضعيفة بتضيع، ولما تشغّل قناة على التردد الغلط القنوات التانية بتقع.</div>
+      <div class="li" style="margin-top:10px">طبق ٩٠ سم على الأقل (المفضّل ١٢٠ سم).</div>
+      <div class="li">عدستين منفصلتين، مش عدسة واحدة في النص.</div>
+      <div class="li">كل عدسة على مدخل مختلف في الدايزك (١ و٢)، والقمرين مسجلين في الرسيفر كل واحد لوحده.</div>
+      <div class="li">اضبط الأول ٧ غرب لوحده لحد ما الجودة تطلع عالية، وبعدين ركّب التانية على ٨ غرب.</div>
+    </div>
+
+    <div class="card">
+      <h3>٦. ليه الأرقام بتفرق</h3>
+      <div class="p">الزوايا اللي في التطبيق محسوبة من مكانك على الأرض بالظبط. لو غيّرت المكان، غيّره في التطبيق الأول.</div>
+      <div class="p">البوصلة بتاعت الموبايل بتقيس الشمال المغناطيسي، والتطبيق بيصححها للشمال الحقيقي تلقائيًا حسب مكانك.</div>
+      <div class="p">لو الموبايل فيه حديد أو جراب مغناطيسي، ابعده عن الطبق وأنت بتقرا، وحرّك الموبايل على شكل رقم ٨ كام مرة قبل ما تعتمد القراية.</div>
+    </div>
+  </section>
+</div>
+
+<nav>
+  <button class="on" id="nav-compass" onclick="tab('compass')"><span class="ic">🧭</span>البوصلة</button>
+  <button id="nav-sats" onclick="tab('sats')"><span class="ic">🛰️</span>الأقمار</button>
+  <button id="nav-tp" onclick="tab('tp')"><span class="ic">📡</span>الترددات</button>
+  <button id="nav-help" onclick="tab('help')"><span class="ic">📖</span>شرح</button>
+</nav>
+
+<div class="sheet" id="sheet">
+  <div class="in">
+    <h3 style="margin-bottom:4px">مكانك</h3>
+    <div class="tiny" style="margin-top:0">الأرقام دي بتتحسب منها الزوايا. لو مش عارفها، دوس «مكاني الحالي».</div>
+    <div class="row2">
+      <div><label>خط العرض (Lat)</label><input id="inLat" type="text" inputmode="decimal" placeholder="30.79"></div>
+      <div><label>خط الطول (Lon)</label><input id="inLon" type="text" inputmode="decimal" placeholder="31.00"></div>
+    </div>
+    <div class="cities" id="cities"></div>
+    <div class="acts">
+      <button onclick="closeSheet()">إلغاء</button>
+      <button class="btn-acc" onclick="saveLoc()">حفظ</button>
+    </div>
+    <div class="acts" style="margin-top:10px">
+      <button style="flex:1" onclick="useGps()">📍 مكاني الحالي (GPS)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= أدوات ================= */
+const AR='٠١٢٣٤٥٦٧٨٩';
+function ar(n){return String(n).replace(/[0-9]/g,d=>AR[+d]);}
+function fmt(v,dec){ if(v===null||isNaN(v))return '—'; const s=(dec===undefined?1:dec); return ar(Number(v).toFixed(s)); }
+function norm360(a){ a=a%360; return a<0?a+360:a; }
+function shortestDelta(a,b){ return ((a-b+540)%360)-180; }
+
+/* ================= الأقمار والترددات ================= */
+/* الترددات من LyngSat (تحديث ١٩ ديسمبر ٢٠٢٦) */
+const SATS=[
+ {id:'n7w', name:'نايل سات', pos:-7,  label:'٧ غرب',  tp:[
+    {f:11747,p:'V',sr:27500,fec:'5/6',n:'باقة نايل سات'},
+    {f:12054,p:'V',sr:27500,fec:'5/6',n:'نايل سات ٣٠١'}]},
+ {id:'w8w', name:'يوتلسات ٨ غرب', pos:-8, label:'٨ غرب', tp:[
+    {f:11013,p:'V',sr:27500,fec:'5/6',n:'قنوات الشارقة'},
+    {f:12563,p:'H',sr:27500,fec:'5/6',n:'الشبكة العراقية'}]},
+ {id:'e7e', name:'يوتلسات ٧ شرق', pos:7, label:'٧ شرق', tp:[
+    {f:11285,p:'V',sr:30000,fec:'2/3',n:'قنوات فارسية — شعاع الشرق'},
+    {f:11595,p:'H',sr:30000,fec:'2/3',n:'قنوات أفريقية — شعاع أفريقيا'}]},
+ {id:'h13e', name:'هوت بيرد', pos:13, label:'١٣ شرق', tp:[
+    {f:10992,p:'V',sr:27500,fec:'2/3',n:'قنوات RAI الإيطالية'},
+    {f:11766,p:'V',sr:29900,fec:'3/4',n:'RAI كمان'}]},
+ {id:'a19e', name:'أسترا', pos:19.2, label:'١٩.٢ شرق', tp:[
+    {f:11244,p:'H',sr:22000,fec:'5/6',n:'ORF النمساوية'},
+    {f:11347,p:'V',sr:22000,fec:'2/3',n:'ZDF الألمانية'}]},
+ {id:'b26e', name:'بدر', pos:26, label:'٢٦ شرق', tp:[
+    {f:11747,p:'V',sr:27500,fec:'3/4',n:'Jordan Media City'},
+    {f:12341,p:'H',sr:27500,fec:'3/4',n:'روتانا'}]},
+ {id:'r30e', name:'عرب سات', pos:30.5, label:'٣٠.٥ شرق', tp:[
+    {f:11341,p:'H',sr:17000,fec:'3/4',n:'الإذاعة السعودية'}]},
+ {id:'t42e', name:'تركسات', pos:42, label:'٤٢ شرق', tp:[
+    {f:11958,p:'V',sr:27500,fec:'5/6',n:'TRT التركية'},
+    {f:12092,p:'H',sr:27500,fec:'5/6',n:'TRT كمان'}]}
+];
+
+const CITIES=[{n:'طنطا',lat:30.7915,lon:31.0013},{n:'القاهرة',lat:30.0444,lon:31.2357},
+  {n:'الإسكندرية',lat:31.2001,lon:29.9187},{n:'المنصورة',lat:31.0409,lon:31.3785},
+  {n:'أسيوط',lat:27.1809,lon:31.1837},{n:'أسوان',lat:24.0889,lon:32.8998}];
+
+/* ================= حالة ================= */
+const store={
+  get(k,d){ try{const v=localStorage.getItem('dish_'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set(k,v){ try{localStorage.setItem('dish_'+k,JSON.stringify(v));}catch(e){} }
+};
+let loc=store.get('loc',{lat:CITIES[0].lat,lon:CITIES[0].lon,name:CITIES[0].n});
+let curSat=store.get('sat','n7w');
+let heading=null;      // magnetic heading, degrees
+let headingTrue=null;  // corrected
+let decl=0;
+let manualMode=false;
+let sensorSeen=false;
+
+/* ================= WMM2025 — انحراف الشمال المغناطيسي ================= */
+const WMM_COF=`    2025.0            WMM-2025     11/13/2024
+  1  0  -29351.8       0.0       12.0        0.0
+  1  1   -1410.8    4545.4        9.7      -21.5
+  2  0   -2556.6       0.0      -11.6        0.0
+  2  1    2951.1   -3133.6       -5.2      -27.7
+  2  2    1649.3    -815.1       -8.0      -12.1
+  3  0    1361.0       0.0       -1.3        0.0
+  3  1   -2404.1     -56.6       -4.2        4.0
+  3  2    1243.8     237.5        0.4       -0.3
+  3  3     453.6    -549.5      -15.6       -4.1
+  4  0     895.0       0.0       -1.6        0.0
+  4  1     799.5     278.6       -2.4       -1.1
+  4  2      55.7    -133.9       -6.0        4.1
+  4  3    -281.1     212.0        5.6        1.6
+  4  4      12.1    -375.6       -7.0       -4.4
+  5  0    -233.2       0.0        0.6        0.0
+  5  1     368.9      45.4        1.4       -0.5
+  5  2     187.2     220.2        0.0        2.2
+  5  3    -138.7    -122.9        0.6        0.4
+  5  4    -142.0      43.0        2.2        1.7
+  5  5      20.9     106.1        0.9        1.9
+  6  0      64.4       0.0       -0.2        0.0
+  6  1      63.8     -18.4       -0.4        0.3
+  6  2      76.9      16.8        0.9       -1.6
+  6  3    -115.7      48.8        1.2       -0.4
+  6  4     -40.9     -59.8       -0.9        0.9
+  6  5      14.9      10.9        0.3        0.7
+  6  6     -60.7      72.7        0.9        0.9
+  7  0      79.5       0.0       -0.0        0.0
+  7  1     -77.0     -48.9       -0.1        0.6
+  7  2      -8.8     -14.4       -0.1        0.5
+  7  3      59.3      -1.0        0.5       -0.8
+  7  4      15.8      23.4       -0.1        0.0
+  7  5       2.5      -7.4       -0.8       -1.0
+  7  6     -11.1     -25.1       -0.8        0.6
+  7  7      14.2      -2.3        0.8       -0.2
+  8  0      23.2       0.0       -0.1        0.0
+  8  1      10.8       7.1        0.2       -0.2
+  8  2     -17.5     -12.6        0.0        0.5
+  8  3       2.0      11.4        0.5       -0.4
+  8  4     -21.7      -9.7       -0.1        0.4
+  8  5      16.9      12.7        0.3       -0.5
+  8  6      15.0       0.7        0.2       -0.6
+  8  7     -16.8      -5.2       -0.0        0.3
+  8  8       0.9       3.9        0.2        0.2
+  9  0       4.6       0.0       -0.0        0.0
+  9  1       7.8     -24.8       -0.1       -0.3
+  9  2       3.0      12.2        0.1        0.3
+  9  3      -0.2       8.3        0.3       -0.3
+  9  4      -2.5      -3.3       -0.3        0.3
+  9  5     -13.1      -5.2        0.0        0.2
+  9  6       2.4       7.2        0.3       -0.1
+  9  7       8.6      -0.6       -0.1       -0.2
+  9  8      -8.7       0.8        0.1        0.4
+  9  9     -12.9      10.0       -0.1        0.1
+ 10  0      -1.3       0.0        0.1        0.0
+ 10  1      -6.4       3.3        0.0        0.0
+ 10  2       0.2       0.0        0.1       -0.0
+ 10  3       2.0       2.4        0.1       -0.2
+ 10  4      -1.0       5.3       -0.0        0.1
+ 10  5      -0.6      -9.1       -0.3       -0.1
+ 10  6      -0.9       0.4        0.0        0.1
+ 10  7       1.5      -4.2       -0.1        0.0
+ 10  8       0.9      -3.8       -0.1       -0.1
+ 10  9      -2.7       0.9       -0.0        0.2
+ 10 10      -3.9      -9.1       -0.0       -0.0
+ 11  0       2.9       0.0        0.0        0.0
+ 11  1      -1.5       0.0       -0.0       -0.0
+ 11  2      -2.5       2.9        0.0        0.1
+ 11  3       2.4      -0.6        0.0       -0.0
+ 11  4      -0.6       0.2        0.0        0.1
+ 11  5      -0.1       0.5       -0.1       -0.0
+ 11  6      -0.6      -0.3        0.0       -0.0
+ 11  7      -0.1      -1.2       -0.0        0.1
+ 11  8       1.1      -1.7       -0.1       -0.0
+ 11  9      -1.0      -2.9       -0.1        0.0
+ 11 10      -0.2      -1.8       -0.1        0.0
+ 11 11       2.6      -2.3       -0.1        0.0
+ 12  0      -2.0       0.0        0.0        0.0
+ 12  1      -0.2      -1.3        0.0       -0.0
+ 12  2       0.3       0.7       -0.0        0.0
+ 12  3       1.2       1.0       -0.0       -0.1
+ 12  4      -1.3      -1.4       -0.0        0.1
+ 12  5       0.6      -0.0       -0.0       -0.0
+ 12  6       0.6       0.6        0.1       -0.0
+ 12  7       0.5      -0.1       -0.0       -0.0
+ 12  8      -0.1       0.8        0.0        0.0
+ 12  9      -0.4       0.1        0.0       -0.0
+ 12 10      -0.2      -1.0       -0.1       -0.0
+ 12 11      -1.3       0.1       -0.0        0.0
+ 12 12      -0.7       0.2       -0.1       -0.1
+`;
+function buildWMM(txt){
+  const lines=txt.trim().split(/\r?\n/);
+  const epoch=parseFloat(lines[0].trim().split(/\s+/)[0]);
+  const c=[],cd=[],k=[],fn=[],fm=[];
+  for(let i=0;i<13;i++){c.push(new Array(13).fill(0));cd.push(new Array(13).fill(0));k.push(new Array(13).fill(0));fn.push(0);fm.push(0);}
+  let maxord=0;
+  for(let i=1;i<lines.length;i++){
+    const p=lines[i].trim().split(/\s+/);
+    if(p.length<6||isNaN(+p[0]))continue;
+    const n=+p[0],m=+p[1],g=+p[2],h=+p[3],dg=+p[4],dh=+p[5];
+    if(m>n)continue;
+    c[m][n]=g; cd[m][n]=dg;
+    if(m!==0){c[n][m-1]=h; cd[n][m-1]=dh;}
+    if(n>maxord)maxord=n;
+  }
+  const sn=new Array(169).fill(0); sn[0]=1; fm[0]=0;
+  for(let n=1;n<=maxord;n++){
+    sn[n]=sn[n-1]*(2*n-1)/n;
+    let j=2;
+    for(let m=0;m<=n;m++){
+      k[m][n]=(((n-1)*(n-1))-(m*m))/((2*n-1)*(2*n-3));
+      if(m>0){
+        const f=((n-m+1)*j)/(n+m);
+        sn[n+m*13]=sn[n+(m-1)*13]*Math.sqrt(f); j=1;
+        c[n][m-1]=sn[n+m*13]*c[n][m-1];
+        cd[n][m-1]=sn[n+m*13]*cd[n][m-1];
+      }
+      c[m][n]=sn[n+m*13]*c[m][n];
+      cd[m][n]=sn[n+m*13]*cd[m][n];
+    }
+    fn[n]=n+1; fm[n]=n;
+  }
+  k[1][1]=0;
+  return {epoch,maxord,c,cd,k,fn,fm};
+}
+const WMM=buildWMM(WMM_COF);
+const EA=6378.137,EB=6356.7523142,ER=6371.2;
+const EA2=EA*EA,EB2=EB*EB,EC2=EA2-EB2,EA4=EA2*EA2,EB4=EB2*EB2,EC4=EA4-EB4;
+function declination(lat,lon,altKm,year){
+  const {epoch,maxord,c,cd,k,fn,fm}=WMM, dt=year-epoch;
+  const rlat=lat*Math.PI/180, rlon=lon*Math.PI/180;
+  const srlat=Math.sin(rlat), crlat=Math.cos(rlat), srlon=Math.sin(rlon), crlon=Math.cos(rlon);
+  const srlat2=srlat*srlat, crlat2=crlat*crlat;
+  const sp=new Array(maxord+1).fill(0), cp=new Array(maxord+1).fill(0);
+  sp[1]=srlon; cp[1]=crlon; sp[0]=0; cp[0]=1;
+  for(let m=2;m<=maxord;m++){sp[m]=sp[1]*cp[m-1]+cp[1]*sp[m-1]; cp[m]=cp[1]*cp[m-1]-sp[1]*sp[m-1];}
+  const q=Math.sqrt(EA2-EC2*srlat2), q1=altKm*q, q2=Math.pow((q1+EA2)/(q1+EB2),2);
+  const ct=srlat/Math.sqrt(q2*crlat2+srlat2), st=Math.sqrt(1-ct*ct);
+  const r=Math.sqrt(altKm*altKm+2*q1+(EA4-EC4*srlat2)/(q*q));
+  const d=Math.sqrt(EA2*crlat2+EB2*srlat2);
+  const ca=(altKm+d)/r, sa=EC2*crlat*srlat/(r*d);
+  const sn=new Array(169).fill(0), dp=[], tc=[];
+  for(let i=0;i<13;i++){dp.push(new Array(13).fill(0));tc.push(new Array(13).fill(0));}
+  sn[0]=1;
+  const pp=new Array(maxord+1).fill(0); pp[0]=1;
+  const aor=ER/r; let ar=aor*aor, br=0,bt=0,bp=0,bpp=0;
+  for(let n=1;n<=maxord;n++){
+    ar*=aor;
+    for(let m=0;m<=n;m++){
+      if(n===m){ sn[n+m*13]=st*sn[(n-1)+(m-1)*13]; dp[m][n]=st*dp[m-1][n-1]+ct*sn[(n-1)+(m-1)*13]; }
+      else if(n===1&&m===0){ sn[n]=ct*sn[(n-1)]; dp[0][1]=ct*dp[0][0]-st*sn[(n-1)]; }
+      else if(n>1&&n!==m){
+        if(m>n-2){sn[(n-2)+m*13]=0; dp[m][n-2]=0;}
+        sn[n+m*13]=ct*sn[(n-1)+m*13]-k[m][n]*sn[(n-2)+m*13];
+        dp[m][n]=ct*dp[m][n-1]-st*sn[(n-1)+m*13]-k[m][n]*dp[m][n-2];
+      }
+      tc[m][n]=c[m][n]+dt*cd[m][n];
+      if(m!==0)tc[n][m-1]=c[n][m-1]+dt*cd[n][m-1];
+      const par=ar*sn[n+m*13];
+      let t1,t2;
+      if(m===0){t1=tc[m][n]*cp[m]; t2=tc[m][n]*sp[m];}
+      else {t1=tc[m][n]*cp[m]+tc[n][m-1]*sp[m]; t2=tc[m][n]*sp[m]-tc[n][m-1]*cp[m];}
+      bt-=ar*t1*dp[m][n];
+      bp+=fm[m]*t2*par;
+      br+=fn[n]*t1*par;
+      if(st===0&&m===1){
+        if(n===1)pp[n]=pp[n-1]; else pp[n]=ct*pp[n-1]-k[m][n]*pp[n-2];
+        bpp+=fm[m]*t2*ar*pp[n];
+      }
+    }
+  }
+  bp = (st===0)?bpp:bp/st;
+  const bx=-bt*ca-br*sa, by=bp;
+  return Math.atan2(by,bx)*180/Math.PI;
+}
+
+/* ================= حساب زوايا القمر ================= */
+const R_GEO=6.61072; /* نصف قطر المدار الثابت بالنسبة لنصف قطر الأرض */
+function satAngles(lat,lon,satLon){
+  const phi=lat*Math.PI/180, dl=(satLon-lon)*Math.PI/180;
+  const vE=R_GEO*Math.sin(dl);
+  const vN=-R_GEO*Math.sin(phi)*Math.cos(dl);
+  const vU=R_GEO*Math.cos(phi)*Math.cos(dl)-1;
+  let az=Math.atan2(vE,vN)*180/Math.PI; az=norm360(az);
+  const el=Math.atan2(vU,Math.hypot(vE,vN))*180/Math.PI;
+  return {az,el};
+}
+function getSat(id){return SATS.find(s=>s.id===id)||SATS[0];}
+
+/* ================= رسم البوصلة ================= */
+function buildDial(){
+  const S=300, cx=150, cy=150, R=128;
+  let g='';
+  g+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#101a2e" stroke="#2a3752" stroke-width="2"/>`;
+  /* تدريجات */
+  for(let d=0;d<360;d+=5){
+    const big=(d%30===0), mid=(d%10===0);
+    const r1=R-2, r2=R-(big?16:mid?10:6);
+    const a=(d-90)*Math.PI/180;
+    g+=`<line x1="${(cx+r1*Math.cos(a)).toFixed(1)}" y1="${(cy+r1*Math.sin(a)).toFixed(1)}" x2="${(cx+r2*Math.cos(a)).toFixed(1)}" y2="${(cy+r2*Math.sin(a)).toFixed(1)}" stroke="${big?'#7d8dae':'#3a4a6b'}" stroke-width="${big?2:1}"/>`;
+  }
+  const labels=[[0,'شمال'],[90,'شرق'],[180,'جنوب'],[270,'غرب']];
+  labels.forEach(([d,t])=>{
+    const a=(d-90)*Math.PI/180, rr=R-26;
+    g+=`<text x="${(cx+rr*Math.cos(a)).toFixed(1)}" y="${(cy+rr*Math.sin(a)+5).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="${d===0?'#ff7b7b':'#b9c6e2'}">${t}</text>`;
+  });
+  /* مؤشر الموبايل (فوق) */
+  g+=`<path d="M150 18 l9 16 l-18 0 z" fill="#eef3ff" opacity=".9"/>`;
+  /* ذراع القمر */
+  g+=`<g id="arrow"><line x1="150" y1="150" x2="150" y2="52" stroke="#ffc23c" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="150" cy="52" r="9" fill="#ffc23c"/>
+      <text x="150" y="56" text-anchor="middle" font-size="10" font-weight="700" fill="#1a1400">📡</text></g>`;
+  /* مركز */
+  g+=`<circle cx="150" cy="150" r="26" fill="#16203a" stroke="#2a3752"/>`;
+  g+=`<text id="dialDeg" x="150" y="156" text-anchor="middle" font-size="15" font-weight="700" fill="#eef3ff">—</text>`;
+  document.getElementById('dial').innerHTML=g;
+}
+
+function renderCompass(){
+  const sat=getSat(curSat);
+  const {az,el}=satAngles(loc.lat,loc.lon,sat.pos);
+  document.getElementById('azN').textContent=fmt(az,0)+'°';
+  document.getElementById('elN').textContent=fmt(el,0)+'°';
+
+  const arrow=document.getElementById('arrow');
+  const dialDeg=document.getElementById('dialDeg');
+  const hint=document.getElementById('hint');
+  const liveDot=document.getElementById('liveDot'), liveTxt=document.getElementById('liveTxt');
+
+  const below = el<0;
+  const mw=document.getElementById('manualWrap');
+  if(headingTrue===null){
+    /* مفيش حساس — بوصلة يدوية */
+    mw.style.display='block';
+    arrow.setAttribute('transform',`rotate(${az} 150 150)`);
+    dialDeg.textContent=ar(Math.round(az))+'°';
+    liveDot.className='live off';
+    liveTxt.textContent='مفيش قراية من حساس الموبايل — استخدم البوصلة اليدوية تحت';
+    hint.className='hint';
+    hint.innerHTML= below? 'القمر ده تحت الأفق من مكانك' :
+      `وجّه الطبق على <b>${fmt(az,0)}°</b> وارفع <b>${fmt(el,0)}°</b> عن الأفق`;
+    return;
+  }
+  mw.style.display=manualMode?'block':'none';
+  const d=shortestDelta(az,headingTrue);
+  arrow.setAttribute('transform',`rotate(${d.toFixed(1)} 150 150)`);
+  dialDeg.textContent=ar(Math.round(headingTrue))+'°';
+  liveDot.className= sensorSeen?'live':'live off';
+  liveTxt.textContent= sensorSeen? 'البوصلة شغالة — الشمال الحقيقي' : 'بوصلة يدوية — حرّك المؤشر لحد اتجاهك';
+
+  if(below){
+    hint.className='hint'; hint.innerHTML='القمر ده <b>تحت الأفق</b> من مكانك — مش بيتلقط بطبق عادي';
+    return;
+  }
+  const ad=Math.abs(d);
+  if(ad<=2.5){
+    hint.className='hint ok';
+    hint.innerHTML='<b>على القمر ✅</b><br>ثبّت الطبق هنا وراقب شريط الجودة';
+  }else{
+    hint.className='hint';
+    const dir=d>0?'يمين':'شمال';
+    hint.innerHTML=`لف الطبق <b>${fmt(ad,0)}° ${dir}</b>`;
+  }
+}
+
+/* ================= البوصلة اليدوية ================= */
+document.getElementById('manualH').addEventListener('input',function(){
+  manualMode=true;
+  heading=Number(this.value);
+  headingTrue=norm360(heading+decl);
+  document.getElementById('manualTxt').textContent=fmt(heading,0)+'°';
+  renderCompass();
+  const mw=document.getElementById('manualWrap'); if(mw) mw.style.display='block';
+});
+
+/* ================= حساس الموبايل ================= */
+function onOrient(e){
+  let h=null;
+  if(typeof e.webkitCompassHeading==='number' && !isNaN(e.webkitCompassHeading) && e.webkitCompassHeading>=0){
+    h=e.webkitCompassHeading;      /* iOS: شمال مغناطيسي */
+  }else if(e.alpha!==null && e.alpha!==undefined && !isNaN(e.alpha)){
+    h=norm360(360-e.alpha);        /* أندرويد: alpha */
+  }
+  if(h===null) return;
+  sensorSeen=true;
+  /* تنعيم بسيط */
+  if(heading===null) heading=h;
+  else{
+    let dd=shortestDelta(h,heading);
+    heading=norm360(heading+dd*0.25);
+  }
+  headingTrue=norm360(heading+decl);
+  if(!rafPending){rafPending=true;requestAnimationFrame(()=>{rafPending=false;renderCompass();});}
+}
+let rafPending=false;
+function startSensors(){
+  const need=('DeviceOrientationEvent' in window)&&(typeof DeviceOrientationEvent.requestPermission==='function');
+  const go=()=>{
+    window.addEventListener('deviceorientationabsolute',onOrient,true);
+    window.addEventListener('deviceorientation',onOrient,true);
+  };
+  if(need){
+    DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')go();}).catch(()=>{});
+  }else go();
+}
+
+/* ================= واجهة ================= */
+function tab(name){
+  ['compass','sats','tp','help'].forEach(t=>{
+    document.getElementById('tab-'+t).style.display=(t===name?'':'none');
+    document.getElementById('nav-'+t).className=(t===name?'on':'');
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function buildChips(){
+  document.getElementById('chips').innerHTML=SATS.map(s=>
+    `<div class="chip ${s.id===curSat?'on':''}" onclick="pickSat('${s.id}')">${s.label}</div>`).join('');
+}
+function pickSat(id){
+  curSat=id; store.set('sat',id); buildChips(); renderCompass(); buildSatList();
+}
+function buildSatList(){
+  const html=SATS.map(s=>{
+    const {az,el}=satAngles(loc.lat,loc.lon,s.pos);
+    return `<div class="srow" onclick="pickSat('${s.id}');tab('compass')">
+      <div class="nm"><div class="a">${s.name}</div><div class="b">${s.label}</div></div>
+      <div class="ang"><div class="x">${fmt(az,0)}°</div><div class="y">فوق الأفق ${fmt(el,0)}°</div></div>
+    </div>`;
+  }).join('');
+  document.getElementById('satList').innerHTML=html;
+}
+function buildTp(){
+  document.getElementById('tpList').innerHTML=SATS.map(s=>{
+    const rows=s.tp.map(t=>`
+      <div class="tp">
+        <div class="r1">
+          <div class="freq">${t.f} <span style="font-size:13px;color:#9aa8c4">${t.p==='V'?'رأسي':'أفقي'}</span></div>
+          <div class="badge">للضبط</div>
+        </div>
+        <div class="r2">
+          <span class="nm">${t.n}</span>
+          <span>معدل الترميز <span class="freq" style="font-size:13px">${t.sr}</span> · ${t.fec}</span>
+        </div>
+      </div>`).join('');
+    return `<div class="sathead"><div class="t">${s.name}</div><div class="p">${s.label}</div></div>${rows}`;
+  }).join('');
+}
+function buildCities(){
+  document.getElementById('cities').innerHTML=CITIES.map((c,i)=>
+    `<button onclick="pickCity(${i})">${c.n}</button>`).join('');
+}
+function pickCity(i){
+  const c=CITIES[i];
+  document.getElementById('inLat').value=c.lat;
+  document.getElementById('inLon').value=c.lon;
+}
+function openSheet(){
+  document.getElementById('inLat').value=loc.lat;
+  document.getElementById('inLon').value=loc.lon;
+  document.getElementById('sheet').className='sheet on';
+}
+function closeSheet(){document.getElementById('sheet').className='sheet';}
+function saveLoc(){
+  const la=parseFloat(document.getElementById('inLat').value);
+  const lo=parseFloat(document.getElementById('inLon').value);
+  if(isNaN(la)||isNaN(lo)||Math.abs(la)>90||Math.abs(lo)>180){alert('الأرقام مش صح');return;}
+  setLoc(la,lo,null);
+  closeSheet();
+}
+function useGps(){
+  if(!navigator.geolocation){alert('الموبايل مش بيدعم تحديد المكان');return;}
+  navigator.geolocation.getCurrentPosition(p=>{
+    setLoc(p.coords.latitude,p.coords.longitude,'مكانك الحالي');
+    closeSheet();
+  },err=>{alert('مش قادر أجيب مكانك. اكتب الأرقام بإيدك.');},{enableHighAccuracy:true,timeout:12000});
+}
+function setLoc(lat,lon,name){
+  loc={lat,lon,name};
+  store.set('loc',loc);
+  refreshAll();
+}
+function refreshAll(){
+  const name=loc.name|| (loc.lat.toFixed(2)+' / '+loc.lon.toFixed(2));
+  document.getElementById('locTxt').textContent=name;
+  decl=declination(loc.lat,loc.lon,0.02,2026.96);
+  if(heading!==null)headingTrue=norm360(heading+decl);
+  renderCompass(); buildSatList(); buildTp();
+  const note=document.getElementById('sensorNote');
+  if(note) note.setAttribute('title','انحراف الشمال المغناطيسي: '+decl.toFixed(1));
+}
+
+/* ================= تشغيل ================= */
+buildDial(); buildChips(); buildCities(); refreshAll(); startSensors();
+/* لو مفيش حساس بعد ٣ ثواني، نظهر تنبيه */
+setTimeout(()=>{ if(heading===null){ renderCompass(); } },3000);
+/* إعادة حساب الانحراف كل شهر لو التطبيق فاضل مفتوح */
+setInterval(()=>{ const d2=declination(loc.lat,loc.lon,0.02,2026.96); if(Math.abs(d2-decl)>0.05){decl=d2;} },86400000);
+</script>
+</body>
+</html>
