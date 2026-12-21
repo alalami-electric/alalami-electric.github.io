@@ -811,7 +811,7 @@ LED.put=(r,n)=>{const d=LED.get(n);const W=LED.defW(r,d);const b=LED.bbox(d);r.l
 // model: absolute vertices in room cm, quantised to 0.1 cm. This is the ONLY geometry used for drawing, steps, stencils, sheets.
 LED.model=(r,L2)=>{L2=L2||r.led2;if(!L2)return null;const d=LED.get(L2.n);const W=L2.W;
  let GN=null;if(d.gen)GN=LED.gen(d,L2,W);const els=GN?GN.els:d.el.map((e,i)=>{const v=[];for(let k=0;k<e[2].length;k+=2)v.push([r1(L2.cx+e[2][k]*W),r1(L2.cy+e[2][k+1]*W*4/3)]);return{i:i,c:e[0],closed:!!e[1],v:v}});
- const dots=(d.dots||[]).map(p=>[r1(L2.cx+p[0]*W),r1(L2.cy+p[1]*W*4/3)]);return{swd:GN?GN.swd:null,dots:dots,n:L2.n,name:d.t,W:W,cx:L2.cx,cy:L2.cy,room:{W:r.W,L:r.L},els:els,bar:L2.bar||200,kerf:L2.kerf==null?.3:L2.kerf,wpm:L2.wpm||10}};
+ const dots=(d.dots||[]).map(p=>[r1(L2.cx+p[0]*W),r1(L2.cy+p[1]*W*4/3)]);return{swd:GN?GN.swd:null,dots:dots,n:L2.n,name:d.t,W:W,cx:L2.cx,cy:L2.cy,room:{W:r.W,L:r.L},els:els,bar:L2.bar||200,kerf:L2.kerf==null?.3:L2.kerf,wpm:L2.wpm||10,dotR:d.dotR}};
 LED.starBars=(sw,P)=>{const R=Math.PI/180,B=[];for(let k=0;k<6;k++){const th=(P.phi+60*k)*R;B.push({u:[Math.cos(th),Math.sin(th)],m:[Math.sin(th),-Math.cos(th)],k:k})}
  const inter=(A,C)=>{const ax=P.c*A.m[0],ay=P.c*A.m[1],bx=P.c*C.m[0],by=P.c*C.m[1];const det=A.u[0]*(-C.u[1])-A.u[1]*(-C.u[0]);return((bx-ax)*(-C.u[1])-(by-ay)*(-C.u[0]))/det};
  const poly=[],s1s=[];
@@ -964,9 +964,9 @@ LED.marksCheck=(M,mk)=>{let max=0;mk.S.forEach(s=>{if(s.kind!="ln")return;const 
 LED.pal=()=>LCP;
 LED.lineSVG=(e,u,o)=>{o=o||{};const P=LCP[e.c]||LCP.w;const pts=e.v.map(p=>p[0]+","+p[1]).join(" ");const tag=e.closed?"polygon":"polyline";const w=o.w||Math.max(2.2,u*.2);
  return `<${tag} points="${pts}" fill="none" stroke="${o.hi?"#ef4444":P}" stroke-opacity=".28" stroke-width="${w*2.6}" stroke-linejoin="round" stroke-linecap="round"/><${tag} points="${pts}" fill="none" stroke="${o.hi?"#dc2626":P}" stroke-width="${w}" stroke-linejoin="miter" stroke-linecap="butt"/>`};
-LED.dotsSVG=(M,u)=>(M.dots||[]).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${u*.9}" fill="#0f172a"/>`).join("");
+LED.dotsSVG=(M,u)=>(M.dots||[]).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${u*(M.dotR||.9)}" fill="#0f172a"/>`).join("");
 LED.draw=(r,u)=>{const M=LED.model(r);if(!M)return"";return `<g pointer-events="none">${M.els.map(e=>LED.lineSVG(e,u)).join("")}${LED.dotsSVG(M,u)}<circle cx="${M.cx}" cy="${M.cy}" r="${u*.35}" fill="#0f172a"/></g>`};
-LED.room=(r,o)=>{o=o||{};const M=o.M||LED.model(r);const u=unit(r),W=r.W,L=r.L,pad=u*3.2;const k=o.k==null?M.els.length:o.k;
+LED.room=(r,o)=>{o=o||{};const M=o.M||LED.model(r);if(M&&M.dotR&&o.dotR==null)o.dotR=M.dotR;const u=unit(r),W=r.W,L=r.L,pad=u*3.2;const k=o.k==null?M.els.length:o.k;
  const ET=(kind,t,x,y,sz,oo)=>{if(!o.edit)return txt(t,x,y,sz,oo);const rot=oo.r||0;const o2=Object.assign({},oo);delete o2.r;const w=String(t).length*sz*.62+sz*1.1,h=sz*1.75;return `<g data-ed="${kind}" ${rot?`transform="rotate(${rot} ${x} ${y})"`:""} style="cursor:pointer"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${h/2}" fill="#fff" fill-opacity=".93" stroke="${oo.c}" stroke-width="${u*.09}"/>${txt(t,x,y,sz,o2)}</g>`};
  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-pad} ${-pad} ${W+2*pad} ${L+2*pad}" ${o.id?`id="${o.id}"`:""} style="width:100%;display:block;background:#f4f1ea;border-radius:12px" font-family="${FONT}">`;
  s+=`<rect x="0" y="0" width="${W}" height="${L}" fill="#fff"/>`;let g="";for(let x=50;x<W;x+=50)g+=`M${x} 0V${L}`;for(let y=50;y<L;y+=50)g+=`M0 ${y}H${W}`;s+=`<path d="${g}" stroke="#e3ddd0" stroke-width="${u*.05}"/>`;
@@ -975,7 +975,7 @@ LED.room=(r,o)=>{o=o||{};const M=o.M||LED.model(r);const u=unit(r),W=r.W,L=r.L,p
  const cx=M.cx,cy=M.cy,cs=u*1.1;s+=`<path d="M${cx-cs} ${cy}H${cx+cs}M${cx} ${cy-cs}V${cy+cs}" stroke="#0f172a" stroke-width="${u*.12}"/><circle cx="${cx}" cy="${cy}" r="${u*.35}" fill="#0f172a"/>`;
  if(o.mk){const S=o.mk.S,cur=k>0?S[k-1]:null;const seg=(c,a,b,hi)=>{const P=hi?"#dc2626":(LCP[c]||LCP.w),w=Math.max(2.2,u*.2);return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${hi?"#ef4444":P}" stroke-opacity=".28" stroke-width="${w*2.6}" stroke-linecap="round"/><line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${P}" stroke-width="${hi?w*1.4:w}" stroke-linecap="round"/>`};
   const many=o.mk.pts.length>60;const shown=new Set();
-  S.forEach((t,i)=>{if(i>=k)return;if(t.kind=="ln"){s+=seg(t.c,t.a,t.p,i==k-1);}else if(t.kind=="dot")s+=`<circle cx="${t.p[0]}" cy="${t.p[1]}" r="${u*.9}" fill="#0f172a"/>`});
+  S.forEach((t,i)=>{if(i>=k)return;if(t.kind=="ln"){s+=seg(t.c,t.a,t.p,i==k-1);}else if(t.kind=="dot")s+=`<circle cx="${t.p[0]}" cy="${t.p[1]}" r="${u*(o.dotR||.9)}" fill="#0f172a"/>`});
   S.forEach((t,i)=>{if(i>=k||t.kind=="dot"||many)return;if(t.isNew&&i<k-1){s+=`<circle cx="${t.p[0]}" cy="${t.p[1]}" r="${u*.3}" fill="#0f172a"/>`+txt(t.pid+1,t.p[0]+u*.75,t.p[1]-u*.7,u*.55,{c:"#334155",w:700})}});
   if(cur){const p=cur.p,nx=p[0]<=W-p[0]?0:W,ny=p[1]<=L-p[1]?0:L;
    s+=`<path d="M${nx} ${p[1]}H${p[0]}M${p[0]} ${ny}V${p[1]}" stroke="#2563eb" stroke-width="${u*.11}" stroke-dasharray="${u*.35} ${u*.25}"/>`+ET("dx",f1(Math.abs(p[0]-nx)),(nx+p[0])/2,p[1]-u*.8,u*.8,{c:"#1d4ed8",w:800})+ET("dy",f1(Math.abs(p[1]-ny)),p[0]+u*.8,(ny+p[1])/2,u*.8,{c:"#1d4ed8",w:800,r:-90});
@@ -1911,12 +1911,12 @@ LEDPH[124]="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA8LDA0MCg8ND
     ["c",0,[-0.23,-0.95,-0.23,0.95]],
     ["c",0,[0.23,-0.95,0.23,0.95]],
     ["c",0,[0.335,-0.95,0.335,0.95]],
-    ["c",1,[0,-0.755,0.20,-0.555,0,-0.355,-0.20,-0.555]],
-    ["c",1,[0,-0.355,0.06,-0.295,0,-0.235,-0.06,-0.295]],
-    ["c",1,[0,-0.235,0.20,-0.035,0,0.165,-0.20,-0.035]],
-    ["c",1,[0,0.165,0.06,0.225,0,0.285,-0.06,0.225]],
-    ["c",1,[0,0.285,0.235,0.52,0,0.755,-0.235,0.52]]
-  ],dots:[[0,-0.705],[0,-0.185],[0,0.344]]});
+    ["c",1,[0,-0.6804,0.18,-0.5004,0,-0.3204,-0.18,-0.5004]],
+    ["c",1,[0,-0.3204,0.054,-0.2664,0,-0.2124,-0.054,-0.2664]],
+    ["c",1,[0,-0.2124,0.18,-0.0324,0,0.1476,-0.18,-0.0324]],
+    ["c",1,[0,0.1476,0.054,0.2016,0,0.2556,-0.054,0.2016]],
+    ["c",1,[0,0.2556,0.2124,0.468,0,0.6804,-0.2124,0.468]]
+  ],dotR:0.5,dots:[[0,-0.6084],[0,-0.1404],[0,0.341]]});
 
   /* ١٢٣: سقف طويل — إطار جوّه + خطوط قصيرة على الجانبين */
   LEDG.push({n:123,t:"سقف طويل بإطار وخطوط قصيرة",c:"s",mono:0,s:"c",el:[
