@@ -91,6 +91,53 @@
   .cities button{font-size:12.5px;padding:7px 11px;border-radius:999px}
   .live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-left:5px;vertical-align:middle}
   .live.off{background:var(--bad)}
+  /* ===== خطوات الضبط ===== */
+  .prow{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--dim)}
+  .prow b{color:var(--txt);font-size:15px}
+  .pbar{height:10px;border-radius:99px;background:#22304d;border:1px solid var(--line);margin-top:9px;overflow:hidden}
+  #pfill{height:100%;width:0%;background:linear-gradient(90deg,#37d399,#ffc23c);border-radius:99px;transition:width .35s ease}
+  .stcard{padding:14px}
+  .sttop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .stname{font-size:21px;font-weight:800;color:#fff}
+  .stbadge{font-size:12px;padding:4px 10px;border-radius:999px;background:#3a2f0c;color:var(--acc);border:1px solid #5a4712;white-space:nowrap}
+  .fqline{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .fq{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;direction:ltr;font-size:31px;font-weight:800;letter-spacing:1px;line-height:1.1;color:#fff}
+  .polbig{font-size:15px;font-weight:700;color:#cdd9f5;background:#233152;padding:4px 11px;border-radius:9px}
+  .stmeta{font-size:13.5px;color:var(--dim);margin-top:9px}
+  .stmeta b{color:#eef3ff;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14.5px}
+  .stsat{font-size:14px;margin-top:9px;color:#cdd9f5;font-weight:700}
+  .tgtbox{margin-top:12px;background:#12203a;border:1px solid #24406b;border-radius:12px;padding:11px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .tgtbox .l{font-size:13px;color:var(--dim)}
+  .tgtbox .n{font-size:11.5px;color:var(--dim2);margin-top:2px}
+  .tgtbox .v{font-size:25px;font-weight:800;color:var(--acc);white-space:nowrap}
+  .lbl{font-size:13.5px;color:var(--dim);display:block;margin-bottom:9px}
+  .inrow{display:flex;align-items:center;gap:8px;direction:ltr}
+  .stin{flex:1;width:100%;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card2);color:#fff;font-size:30px;font-weight:800;text-align:center;font-family:inherit}
+  .stin:focus{outline:none;border-color:var(--acc)}
+  .stin::-webkit-outer-spin-button,.stin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .stin{-moz-appearance:textfield;appearance:textfield}
+  .pctsign{font-size:26px;font-weight:800;color:var(--dim)}
+  .wide{width:100%;margin-top:12px;padding:14px;font-size:17px}
+  .msg{border-radius:14px;padding:13px;font-size:14.5px;line-height:1.65;margin-bottom:12px;border:1px solid}
+  .msg.ok{background:#0f2a22;border-color:#1f5a45;color:#a9f0d3}
+  .msg.bad{background:#2a1f0e;border-color:#4d3a12;color:#ffdca0}
+  .msg .h{font-size:17px;font-weight:800;display:block;margin-bottom:5px}
+  .msg .h.okk{color:#5ff0b4}
+  .msg .h.badd{color:#ffc23c}
+  .strow{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line);font-size:14px}
+  .strow:last-child{border-bottom:0}
+  .strow .num{width:27px;height:27px;border-radius:8px;background:#22304d;display:grid;place-items:center;font-size:12.5px;color:var(--dim);flex:0 0 auto;font-weight:700}
+  .strow.done .num{background:#0f2a22;color:#5ff0b4}
+  .strow .nm{flex:1;min-width:0}
+  .strow .nm .a{font-weight:700;font-size:14px;color:#fff}
+  .strow .nm .b{font-size:11.5px;color:var(--dim2);margin-top:2px}
+  .strow .rd{font-size:13px;color:var(--dim);white-space:nowrap}
+  .strow.done .rd{color:#5ff0b4}
+  .strow.cur{background:#1b2740;border-radius:10px}
+  .done-big{text-align:center;padding:6px 0 4px}
+  .done-big .ic2{font-size:44px;line-height:1}
+  .done-big h2{font-size:23px;margin:8px 0 4px;color:#5ff0b4}
+
 </style>
 </head>
 <body>
@@ -103,8 +150,20 @@
     </div>
   </header>
 
+  <!-- ===== خطوات الضبط ===== -->
+  <section id="tab-steps">
+    <div class="card" style="padding:12px 13px">
+      <div class="prow">
+        <div>خطوة <b id="stNum">1</b> من <b id="stTot">9</b></div>
+        <div id="stPct">٠٪</div>
+      </div>
+      <div class="pbar"><div id="pfill"></div></div>
+    </div>
+    <div id="stepBody"></div>
+  </section>
+
   <!-- ===== البوصلة ===== -->
-  <section id="tab-compass">
+  <section id="tab-compass" style="display:none">
     <div class="card loc">
       <div>
         <div class="t">مكانك</div>
@@ -205,7 +264,8 @@
 </div>
 
 <nav>
-  <button class="on" id="nav-compass" onclick="tab('compass')"><span class="ic">🧭</span>البوصلة</button>
+  <button class="on" id="nav-steps" onclick="tab('steps')"><span class="ic">📋</span>خطوات</button>
+  <button id="nav-compass" onclick="tab('compass')"><span class="ic">🧭</span>البوصلة</button>
   <button id="nav-sats" onclick="tab('sats')"><span class="ic">🛰️</span>الأقمار</button>
   <button id="nav-tp" onclick="tab('tp')"><span class="ic">📡</span>الترددات</button>
   <button id="nav-help" onclick="tab('help')"><span class="ic">📖</span>شرح</button>
@@ -599,7 +659,7 @@ function startSensors(){
 
 /* ================= واجهة ================= */
 function tab(name){
-  ['compass','sats','tp','help'].forEach(t=>{
+  ['steps','compass','sats','tp','help'].forEach(t=>{
     document.getElementById('tab-'+t).style.display=(t===name?'':'none');
     document.getElementById('nav-'+t).className=(t===name?'on':'');
   });
@@ -682,8 +742,144 @@ function refreshAll(){
   if(note) note.setAttribute('title','انحراف الشمال المغناطيسي: '+decl.toFixed(1));
 }
 
+/* ================= خطوات الضبط ================= */
+const STEPS=[
+ {k:'ابدأ', f:11747,p:'V',sr:27500,fec:'5/6',sat:'نايل سات 201',tgt:70,tn:'أعلى قوة تقدر توصلها',
+  fix:'ده أسهل تردد التقاط في المنطقة. لو مش جاي خالص، راجع مكان الطبق من الأول.'},
+ {k:'احكم', f:12284,p:'V',sr:27500,fec:'5/6',sat:'نايل سات 201',tgt:60,tn:'وثابت دقيقة',s2:1,
+  fix:'ده أصعب تردد في المنطقة. لو قري 60٪ وثابت دقيقة، يبقى الطبق خلص. ونوع البث هنا DVB-S2 — لو الرسيفر على DVB-S غيّره.'},
+ {k:'نايل سات', f:11766,p:'H',sr:27500,fec:'5/6',sat:'نايل سات 201',tgt:50,tn:'يقفل',
+  fix:'لو 11747 جاي وده مش جاي: لف العدسة شوية، واتأكد إن الاستقطاب أفقي (H).'},
+ {k:'OSN', f:12111,p:'H',sr:30000,fec:'3/4',sat:'نايل سات 301',tgt:50,tn:'يقفل',s2:1,
+  fix:'معدل الترميز هنا 30000 مش 27500، ونوع البث DVB-S2 — اتأكد من الاتنين في الرسيفر.'},
+ {k:'MBC', f:11219,p:'H',sr:27500,fec:'3/4',sat:'يوتلسات 7 غرب',tgt:50,tn:'يقفل',s2:1,
+  fix:'دلوقتي على 7 غرب. العدسة الواحدة بتشوف القمرين مع بعض — لو نايل سات مظبوط، لف العدسة شوية.'},
+ {k:'7 غرب', f:11277,p:'V',sr:27500,fec:'5/6',sat:'يوتلسات 7 غرب',tgt:50,tn:'يقفل',
+  fix:'نفس قمر 11219 بس استقطاب رأسي — مش محتاج تحرّك الطبق، ظبط لفة العدسة.'},
+ {k:'الجزيرة', f:10971,p:'V',sr:27500,fec:'3/4',sat:'يوتلسات 8 غرب',tgt:50,tn:'يقفل',
+  fix:'ده 8 غرب. لف العدسة شوية لحد ما القمرين يجوا مع بعض.'},
+ {k:'beIN', f:11013,p:'H',sr:27500,fec:'2/3',sat:'يوتلسات 8 غرب',tgt:50,tn:'يقفل',s2:1,
+  fix:'راجع معدل الترميز 2/3، والاستقطاب أفقي (H)، ونوع البث DVB-S2.'},
+ {k:'العراقية', f:12563,p:'H',sr:27500,fec:'5/6',sat:'يوتلسات 8 غرب',tgt:50,tn:'يقفل',
+  fix:'لو اللي قبله جاي وده لأ: لفة عدسة صغيرة، وراجع التردد في الرسيفر.'}
+];
+function d(n){ return String(n); }
+let stState=store.get('steps',{cur:0,done:{},best:{},finished:false});
+let stTimer=null;
+function stSave(){ store.set('steps',stState); }
+function stReset(){ stState={cur:0,done:{},best:{},finished:false}; stSave(); renderSteps(); window.scrollTo({top:0}); }
+function stPol(s){ return s.p==='V'?'رأسي':'أفقي'; }
+function stGuide(i,v){
+  const s=STEPS[i], gap=s.tgt-v, lnb=(i>=4);
+  let h,txt;
+  if(v===0){
+    h='مفيش إشارة خالص';
+    txt='اتأكد إن التردد '+s.f+' والاستقطاب '+stPol(s)+' ومعدل الترميز '+s.sr+' مكتوبين صح في الرسيفر، والسلك راكب كويس.';
+  } else if(gap>=30){
+    if(lnb){
+      h='التردد ده مش جاي';
+      txt='الطبق مظبوط على نايل سات — متحركوش كتير. لف العدسة (LNB) شوية يمين أو شمال الأول، وبعدها حرّك الطبق مليمترات.';
+    } else {
+      h='الطبق لسه بعيد عن القمر ده';
+      txt='حرّك الطبق لفوق أو لتحت سنّة، وبعدين لفّه يمين أو شمال ببطء. تاب «البوصلة» بيقولك الزاوية والاتجاه الصح.';
+    }
+  } else if(gap>=12){
+    h='قربت — محتاج حركة صغيرة';
+    txt=lnb?'لف العدسة (LNB) شوية يمين أو شمال، ولو لسه ناقص حرّك الطبق مليمترات واستنى 3 ثواني قبل ما تقرا تاني.'
+           :'حرّك الطبق سنّة صغيرة يمين أو شمال، أو فوق/تحت، واستنى 3 ثواني قبل ما تقرا تاني.';
+  } else {
+    h='باقي شوية صغيرة';
+    txt='حرّك مليمترات، أو لف العدسة (LNB) شوية يمين أو شمال — اللفة بتفرق في الأفقي والرأسي.';
+  }
+  return {h:h,t:txt+' '+s.fix};
+}
+function stRow(s,j,short){
+  const dv=stState.done[j], b=stState.best[j], ok=(dv!==undefined);
+  const cls='strow'+(ok?' done':'')+(j===stState.cur&&!stState.finished?' cur':'');
+  const badge=ok?'✓':d(j+1);
+  const rd=ok?(d(dv)+'٪ ✓'):(b!==undefined?(d(b)+'٪'):'—');
+  return '<div class="'+cls+'" onclick="stGo('+j+')"><div class="num">'+badge+'</div>'+
+    '<div class="nm"><div class="a">'+s.k+'</div><div class="b">'+s.f+' · '+stPol(s)+' · '+s.sr+'</div></div>'+
+    '<div class="rd">'+rd+'</div></div>';
+}
+function stMsg(cls,icon,h,txt){
+  const box=document.getElementById('stMsg'); if(!box)return;
+  box.innerHTML='<div class="msg '+cls+'"><span class="h '+(cls==='ok'?'okk':'badd')+'">'+icon+' '+h+'</span>'+txt+'</div>';
+  const ic=document.getElementById('stInputCard');
+  if(ic) ic.scrollIntoView({block:'start'});
+}
+function renderSteps(){
+  const tot=STEPS.length, doneCount=Object.keys(stState.done).length;
+  const nEl=document.getElementById('stNum'), tEl=document.getElementById('stTot');
+  if(!nEl||!tEl) return;
+  tEl.textContent=d(tot);
+  nEl.textContent=d(Math.min(stState.cur+1,tot));
+  document.getElementById('stPct').textContent=d(Math.round(doneCount/tot*100))+'٪';
+  document.getElementById('pfill').style.width=(doneCount/tot*100)+'%';
+  const body=document.getElementById('stepBody');
+  if(stState.finished){
+    let h='<div class="card"><div class="done-big"><div class="ic2">✅</div><h2>الطبق مظبوط</h2>'+
+      '<div class="tiny" style="margin-top:4px">'+d(doneCount)+' خطوة من '+d(tot)+' قريت الهدف أو أكتر. اتفرج على القنوات واتأكد بنفسك.</div></div>'+
+      STEPS.map((s,j)=>stRow(s,j)).join('')+'</div>'+
+      '<div class="card"><div class="p" style="margin:0">اللي عملته: ظبطت الزاوية عن الأفق، وبعدها الاتجاه على نايل سات، وعدّيت على تردداته، وبعدها ظبطت لفة العدسة لحد ما قمر 7 غرب وقمر 8 غرب جابوا إشارة مع بعض.</div></div>'+
+      '<button class="btn-acc wide" onclick="stReset()">ابدأ من الأول</button>';
+    body.innerHTML=h;
+    return;
+  }
+  const i=stState.cur, s=STEPS[i];
+  let h='';
+  h+='<div class="card stcard">'+
+     '<div class="sttop"><div class="stname">'+s.k+'</div><div class="stbadge">خطوة '+d(i+1)+' من '+d(tot)+'</div></div>'+
+     '<div class="fqline"><div class="fq">'+s.f+'</div><div class="polbig">'+stPol(s)+'</div>'+
+       (s.s2?'<div class="polbig" style="background:#2b2140;color:#d9c8ff">DVB-S2</div>':'')+'</div>'+
+     '<div class="stmeta">معدل الترميز <b>'+s.sr+'</b> · '+s.fec+'</div>'+
+     '<div class="stsat">'+s.sat+'</div>'+
+     '<div class="tgtbox"><div><div class="l">أفضل قوة مطلوبة</div><div class="n">'+s.tn+' — '+d(s.tgt)+'٪ أو أكتر</div></div><div class="v">'+d(s.tgt)+'٪</div></div>'+
+     '</div>';
+  h+='<div class="card" id="stInputCard">'+
+     '<label class="lbl" for="stIn">اكتب القوة اللي شايفها على الريسيفر</label>'+
+     '<div class="inrow"><input id="stIn" class="stin" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="100" placeholder=""><span class="pctsign">٪</span></div>'+
+     '<button class="btn-acc wide" onclick="stSubmit()">سجّل القراية</button>'+
+     '<div class="tiny" id="stLast">'+stLastTxt(i)+'</div>'+
+     '</div>';
+  h+='<div id="stMsg"></div>';
+  h+='<div class="card" style="padding:4px 12px">'+STEPS.map((x,j)=>stRow(x,j)).join('')+'</div>';
+  body.innerHTML=h;
+}
+function stLastTxt(i){
+  const b=stState.best[i];
+  if(b===undefined) return 'الهدف '+d(STEPS[i].tgt)+'٪ — لو وصلت له هعدّيك لوحدي للخطوة اللي بعدها.';
+  return 'أعلى قراية سجلتها هنا: '+d(b)+'٪ · الهدف '+d(STEPS[i].tgt)+'٪';
+}
+function stSubmit(){
+  if(stTimer){ clearTimeout(stTimer); stTimer=null; }
+  const el=document.getElementById('stIn'); if(!el) return;
+  let raw=(el.value||'').trim().replace(/[٠-٩]/g,c=>AR.indexOf(c)).replace(/[^0-9]/g,'');
+  const v=parseInt(raw,10);
+  if(isNaN(v)||v<0||v>100){ stMsg('bad','⚠️','اكتب رقم من 0 لـ 100','الخانة الفاضية أو الرقم مش صح. اكتب نسبة القوة اللي شايفها على الريسيفر.'); return; }
+  const i=stState.cur, s=STEPS[i];
+  if(stState.best[i]===undefined||v>stState.best[i]) stState.best[i]=v;
+  if(v>=s.tgt){
+    stState.done[i]=v; stSave(); renderSteps();
+    stMsg('ok','✅','تمام — '+s.f+' قري '+d(v)+'٪','عدّيت للخطوة اللي بعدها لوحده…');
+    stTimer=setTimeout(()=>{ stTimer=null; stNext(); },2600);
+  } else {
+    stSave(); renderSteps();
+    const g=stGuide(i,v);
+    stMsg('bad','⚠️',g.h,g.t);
+  }
+}
+function stNext(){
+  if(stState.cur>=STEPS.length-1){ stState.finished=true; stSave(); renderSteps(); window.scrollTo({top:0}); return; }
+  stState.cur++; stSave(); renderSteps(); window.scrollTo({top:0,behavior:'smooth'});
+}
+function stGo(j){
+  if(j===stState.cur&&!stState.finished) return;
+  stState.cur=j; stState.finished=false; stSave(); renderSteps(); window.scrollTo({top:0,behavior:'smooth'});
+}
+
 /* ================= تشغيل ================= */
-buildDial(); buildChips(); buildCities(); refreshAll(); startSensors();
+buildDial(); buildChips(); buildCities(); refreshAll(); renderSteps(); startSensors();
 /* لو مفيش حساس بعد ٣ ثواني، نظهر تنبيه */
 setTimeout(()=>{ if(heading===null){ renderCompass(); } },3000);
 /* إعادة حساب الانحراف كل شهر لو التطبيق فاضل مفتوح */
