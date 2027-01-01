@@ -810,6 +810,14 @@ function stMsg(cls,icon,h,txt){
 }
 function renderSteps(){
   const tot=STEPS.length, doneCount=Object.keys(stState.done).length;
+  /* شاشة «الطبق مظبوط» متظهرش غير لما كل الخطوات تعدّي */
+  if(stState.finished && doneCount<tot){
+    stState.finished=false;
+    let first=-1;
+    for(let j=0;j<tot;j++){ if(stState.done[j]===undefined){ first=j; break; } }
+    stState.cur=(first>=0?first:stState.cur);
+    stSave();
+  }
   const nEl=document.getElementById('stNum'), tEl=document.getElementById('stTot');
   if(!nEl||!tEl) return;
   tEl.textContent=d(tot);
@@ -819,7 +827,7 @@ function renderSteps(){
   const body=document.getElementById('stepBody');
   if(stState.finished){
     let h='<div class="card"><div class="done-big"><div class="ic2">✅</div><h2>الطبق مظبوط</h2>'+
-      '<div class="tiny" style="margin-top:4px">'+d(doneCount)+' خطوة من '+d(tot)+' قريت الهدف أو أكتر. اتفرج على القنوات واتأكد بنفسك.</div></div>'+
+      '<div class="tiny" style="margin-top:4px">كل الخطوات عدّت — '+d(doneCount)+' من '+d(tot)+'، وكل تردد قري الهدف أو أكتر. اتفرج على القنوات واتأكد بنفسك.</div></div>'+
       STEPS.map((s,j)=>stRow(s,j)).join('')+'</div>'+
       '<div class="card"><div class="p" style="margin:0">اللي عملته: ظبطت الزاوية عن الأفق، وبعدها الاتجاه على نايل سات، وعدّيت على تردداته، وبعدها ظبطت لفة العدسة لحد ما قمر 7 غرب وقمر 8 غرب جابوا إشارة مع بعض.</div></div>'+
       '<button class="btn-acc wide" onclick="stReset()">ابدأ من الأول</button>';
