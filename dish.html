@@ -61,7 +61,9 @@
   .tp .r1{display:flex;align-items:center;gap:8px;justify-content:space-between}
   .freq{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:18px;font-weight:700;letter-spacing:.5px;direction:ltr}
   .pol{font-size:12px;padding:3px 8px;border-radius:8px;background:#233152;color:#cdd9f5}
-  .badge{font-size:10.5px;padding:3px 8px;border-radius:999px;background:#3a2f0c;color:var(--acc);border:1px solid #5a4712}
+  .badge{font-size:10.5px;padding:3px 8px;border-radius:999px;background:#3a2f0c;color:var(--acc);border:1px solid #5a4712;white-space:nowrap}
+  .badge-align{background:var(--acc);color:#1a1400;border-color:var(--acc);font-weight:800}
+  .modtag{font-size:10px;padding:2px 7px;border-radius:999px;background:#2b2140;color:#d9c8ff;border:1px solid #3d3160;font-weight:700}
   .tp .r2{font-size:12px;color:var(--dim);margin-top:6px;display:flex;justify-content:space-between;gap:8px}
   .tp .r2 .nm{color:#cdd9f5}
   h3{font-size:15px;margin:0 0 8px}
@@ -245,6 +247,7 @@
 
     <div class="card">
       <h3>٥. ٧ غرب و٨ غرب على نفس الطبق</h3>
+      <div class="p"><b>يوتلسات ٧ غرب A ونائل سات ٢٠١/٣٠١ على نفس الموقع المداري (٧ غرب)</b> — عشان كده طبق واحد وعدسة واحدة بيشوفوا الاتنين، وتردد الضبط ١١٧٤٧ الرأسي هو نقطة البداية.</div>
       <div class="p">٧ غرب و٨ غرب بينهم درجة واحدة بس، وعشان كده <b>عدسة واحدة عادية بتشوف الاتنين</b> — ودي الحالة العادية عند الناس، مش الاستثناء.</div>
       <div class="li">حط العدسة في نص المسافة بين القمرين، مش على واحد منهم بالظبط.</div>
       <div class="li">اضبط على تردد من قمر منهم، وبعدين اتأكد إن ترددات التاني جاية كمان.</div>
@@ -302,10 +305,10 @@ function shortestDelta(a,b){ return ((a-b+540)%360)-180; }
 /* الترددات من LyngSat (تحديث ١٩ ديسمبر ٢٠٢٦) */
 const SATS=[
  {id:'n7w', name:'نايل سات', pos:-7,  label:'٧ غرب',  tp:[
+    {f:11747,p:'V',sr:27500,fec:'5/6',n:'باقة نايل سات',align:1,mod:'DVB-S'},
     {f:11727,p:'H',sr:30000,fec:'3/4',n:'جديد — نايل سات ٣٠١'},
     {f:11996,p:'H',sr:30000,fec:'3/4',n:'جديد — نايل سات ٢٠١'},
     {f:12073,p:'H',sr:30000,fec:'3/4',n:'جديد — نايل سات ٢٠١'},
-    {f:11747,p:'V',sr:27500,fec:'5/6',n:'باقة نايل سات'},
     {f:12054,p:'V',sr:27500,fec:'5/6',n:'نايل سات ٣٠١'}]},
  {id:'w8w', name:'يوتلسات ٨ غرب', pos:-8, label:'٨ غرب', tp:[
     {f:11137,p:'V',sr:27500,fec:'3/4',n:'جديد — يوتلسات ٨ غرب'},
@@ -687,8 +690,8 @@ function buildTp(){
     const rows=s.tp.map(t=>`
       <div class="tp">
         <div class="r1">
-          <div class="freq">${t.f} <span style="font-size:13px;color:#9aa8c4">${t.p==='V'?'رأسي':'أفقي'}</span></div>
-          <div class="badge">للضبط</div>
+          <div class="freq">${t.f} <span style="font-size:13px;color:#9aa8c4">${t.p==='V'?'رأسي':'أفقي'}</span>${t.mod?' <span class="modtag">'+t.mod+'</span>':''}</div>
+          <div class="badge${t.align?' badge-align':''}">${t.align?'تردد الضبط':'للضبط'}</div>
         </div>
         <div class="r2">
           <span class="nm">${t.n}</span>
